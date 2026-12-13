@@ -1006,6 +1006,27 @@ body::after {
   stroke-linejoin: miter;
 }
 
+.mark-inner {
+  fill: none;
+  stroke: var(--accent);
+  stroke-opacity: 0.2;
+  stroke-width: 2.5;
+}
+
+.mark-ring-a {
+  fill: none;
+  stroke: var(--cyber-cyan);
+  stroke-opacity: 0.22;
+  stroke-width: 3.5;
+}
+
+.mark-ring-b {
+  fill: none;
+  stroke: var(--accent);
+  stroke-opacity: 0.18;
+  stroke-width: 2.5;
+}
+
 .mark-c {
   fill: var(--accent);
 }
