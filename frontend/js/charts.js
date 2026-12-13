@@ -639,9 +639,8 @@ export function createVolcanoPlot(canvas, tooltipEl = null, initialOptions = {})
   function draw() {
     if (!canvas) return;
     const dpr = window.devicePixelRatio || 1;
-    const rect = canvas.getBoundingClientRect();
-    const w = Math.max(320, Math.round(rect.width || 760));
-    const h = Math.max(240, Math.round(rect.height || 290));
+    const w = Math.max(320, Math.round(canvas.clientWidth || 760));
+    const h = Math.max(240, Math.round(canvas.clientHeight || 300));
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -1155,9 +1154,8 @@ export function createCompareScatter(canvas, tooltipEl = null, initialOptions = 
   function draw() {
     if (!canvas) return;
     const dpr = window.devicePixelRatio || 1;
-    const rect = canvas.getBoundingClientRect();
-    const w = Math.max(280, Math.round(rect.width || 540));
-    const h = Math.max(220, Math.round(rect.height || 260));
+    const w = Math.max(280, Math.round(canvas.clientWidth || 540));
+    const h = Math.max(220, Math.round(canvas.clientHeight || 268));
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);

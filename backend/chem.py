@@ -238,8 +238,8 @@ def _diagnose_smiles_error(cleaned: str) -> str:
     if bad_lower:
         sample = bad_lower[0][:16]
         return (
-            f"Unrecognized lowercase SMILES token near '{sample}' — aromatic atoms outside brackets "
-            "must be c, n, o, s, p, or b (or use a verified compound from the Drug Library)."
+            f"Unrecognized lowercase SMILES token near '{sample}'. Aromatic atoms outside brackets "
+            "must be c, n, o, s, p, or b (or pick a compound from the Drug Library)."
         )
 
     # Check for unclosed / unpaired ring-closure digits outside brackets.

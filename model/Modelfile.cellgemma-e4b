@@ -1,5 +1,5 @@
-# CellTech / CellGemma Studio (Local) — Ollama Modelfile for cellgemma-e4b
-# Uses Google DeepMind's CellGemma E4B (Q6_K GGUF) in strict raw-completion mode.
+# CellTech Ollama Modelfile for cellgemma-e4b
+# Uses Google DeepMind's CellGemma E4B (Q6_K GGUF) in raw completion mode.
 #
 # Manual setup:
 #   ollama pull hf.co/Sandeep4235/cellgemma-e4b-GGUF:Q6_K

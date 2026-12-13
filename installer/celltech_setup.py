@@ -1,4 +1,4 @@
-"""CellTech Studio — Native Windows GUI Installer & Uninstaller."""
+"""CellTech Studio Windows GUI Installer and Uninstaller."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from pathlib import Path
 
 APP_NAME = "CellTech Studio"
 APP_KEY = "CellTech"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 APP_PUBLISHER = "CellTech (Local CellGemma Wrapper)"
 DEFAULT_PORT = 8765
 MODEL_NAME = "cellgemma-e4b"
@@ -892,9 +892,9 @@ def run_gui_installer(initial_dir: Path | None = None) -> int:
 
     make_cb(comp_in, "Install Ollama automatically if not found on this PC", var_ollama)
     model_lbl = (
-        "CellGemma E4B model (already installed — will skip download)"
+        "CellGemma E4B model (already installed, will skip download)"
         if model_found
-        else "Download & install CellGemma E4B model via Ollama (~6.8 GB)"
+        else "Download and install CellGemma E4B via Ollama (~6.8 GB)"
     )
     make_cb(comp_in, model_lbl, var_model)
     make_cb(comp_in, "Pre-download official CellGemma reference datasets & decoders (~94 MB)", var_assets)
@@ -945,7 +945,7 @@ def run_gui_installer(initial_dir: Path | None = None) -> int:
     tip_card.pack(fill="x", pady=(0, 16))
     tk.Label(
         tip_card,
-        text="Tip — Pin to Start: Press the Windows key, type 'CellTech Studio', right-click it, and click Pin to Start.",
+        text="Pin to Start tip: Press the Windows key, search for 'CellTech Studio', right-click it, and click Pin to Start.",
         bg="#172230", fg=TEXT, justify="left", wraplength=600, font=("Segoe UI", 9), padx=14, pady=10,
     ).pack(anchor="w")
 

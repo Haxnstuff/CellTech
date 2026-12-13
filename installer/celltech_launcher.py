@@ -486,7 +486,7 @@ class CellTechTrayApp:
         nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP
         nid.uCallbackMessage = WM_TRAYICON
         nid.hIcon = self.hicon
-        nid.szTip = f"CellTech Studio (Local) — :{self.port}"
+        nid.szTip = f"CellTech Studio (port {self.port})"
         shell32.Shell_NotifyIconW(NIM_ADD, ctypes.byref(nid))
 
     def _remove_tray_icon(self) -> None:

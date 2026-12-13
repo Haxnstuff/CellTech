@@ -334,7 +334,7 @@ class StrandContactSim {
       const dg = b.kind === "het" ? this.params.hetDg : b.kind === "hom1" ? this.params.hom1Dg : this.params.hom2Dg;
       const dgStr = dg != null ? `ΔG ${Number(dg).toFixed(2)} kcal/mol` : "transient complex";
       const spd = Math.hypot(b.vx, b.vy).toFixed(0);
-      const actionHint = isGrabbed ? "Pulling — stretch to cleave" : `τ left ${b.ttl.toFixed(1)}s · Drag to pull apart`;
+      const actionHint = isGrabbed ? "Pulling (stretch to cleave)" : `τ left ${b.ttl.toFixed(1)}s · Drag to pull apart`;
       const seqHint = b.kind === "hom2" ? shortenSeq(this.params.s2Seq, 18) : shortenSeq(this.params.s1Seq, 18);
       el.innerHTML = `
         <div style="font-weight:700;font-family:var(--font-mono,monospace);">${escapeHtml(kindLabel)}</div>

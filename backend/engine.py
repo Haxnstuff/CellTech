@@ -89,7 +89,7 @@ CURATED_PRESETS: list[dict[str, Any]] = [
         "smiles": "CCCN[C@H](CCC)Cc1cc2ccccc2o1",
         "concentration_um": 0.5,
         "cell_idx": 0,
-        "summary": "(2R)-1-(1-benzofuran-2-yl)-N-propylpentan-2-amine — potent catecholaminergic/serotonergic activity enhancer (CAE) research compound.",
+        "summary": "(2R)-1-(1-benzofuran-2-yl)-N-propylpentan-2-amine, a catecholaminergic/serotonergic activity enhancer (CAE) research compound.",
     },
     {
         "id": "vorinostat",

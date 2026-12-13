@@ -201,7 +201,7 @@ def test_all_curated_presets_and_smiles_diagnostics(studio_engine: CellGemmaStud
 
 
 def test_smiles_diagnostics_two_char_elements_aromatic_bp_and_kekulize() -> None:
-    # ClC1CC has a valid 2-char element 'Cl' and an unclosed ring '1' — must not misdiagnose lowercase aromatic.
+    # ClC1CC has a valid 2-char element 'Cl' and an unclosed ring '1'; must not misdiagnose lowercase aromatic.
     with pytest.raises(ValueError) as exc_info:
         parse_smiles_viz("ClC1CC")
     msg = str(exc_info.value)

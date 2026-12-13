@@ -1135,8 +1135,8 @@ async function runPrediction() {
 
   if (state.kind === "drug") {
     if (!rawSmiles) {
-      updateSmilesStatus(false, "SMILES is required — pick a compound from the Drug Library or paste SMILES.");
-      showRunAlert("SMILES is required — pick a compound from the Drug Library or click Restore.");
+      updateSmilesStatus(false, "SMILES is required. Pick a compound from the Drug Library or paste SMILES.");
+      showRunAlert("SMILES is required. Pick a compound from the Drug Library or click Restore.");
       return;
     }
     if (state.smilesValid === false && rawSmiles === state.lastCheckedSmiles && state.smilesError) {
@@ -1240,7 +1240,7 @@ async function runPrediction() {
             phasePill.textContent = `Error: ${evt.message}`;
           }
           if ($("verdict-badge")) $("verdict-badge").textContent = "Error";
-          setVerdictHeadline("Prediction failed — check local backend");
+          setVerdictHeadline("Prediction failed. Check local backend.");
           showRunAlert(evt.message || "Local backend returned an error.");
         }
       },
@@ -1258,7 +1258,7 @@ async function runPrediction() {
       const msg = err && err.message ? err.message : "Could not connect to CellGemma backend.";
       if (phasePill) phasePill.textContent = `Failed: ${msg}`;
       if ($("verdict-badge")) $("verdict-badge").textContent = "Error";
-      setVerdictHeadline("Prediction failed — check local backend");
+      setVerdictHeadline("Prediction failed. Check local backend.");
       showRunAlert(msg);
     }
   } finally {
@@ -1551,13 +1551,13 @@ function renderBatchQueueVisual() {
     if (Array.isArray(parsed)) items = parsed;
   } catch {
     if (cntEl) cntEl.textContent = "Invalid JSON";
-    wrap.innerHTML = `<div class="batch-q-empty">Raw queue JSON has a syntax error — open Edit Raw Queue JSON below to fix it.</div>`;
+    wrap.innerHTML = `<div class="batch-q-empty">Raw queue JSON has a syntax error. Open Edit Raw Queue JSON below to fix it.</div>`;
     return;
   }
   if (cntEl) cntEl.textContent = `${items.length} item${items.length === 1 ? "" : "s"}`;
   wrap.innerHTML = "";
   if (items.length === 0) {
-    wrap.innerHTML = `<div class="batch-q-empty">Queue is empty — pick a template above or click Add Current Studio Setup.</div>`;
+    wrap.innerHTML = `<div class="batch-q-empty">Queue is empty. Pick a template above or click Add Current Studio Setup.</div>`;
     return;
   }
   items.forEach((it, idx) => {
@@ -2101,7 +2101,7 @@ function wireEvents() {
     });
   });
 
-  // Analytics subtabs (Studio only — exclude Sequence Lab subtabs)
+  // Analytics subtabs (Studio only, excluding Sequence Lab subtabs)
   document.querySelectorAll("#tab-studio .an-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       const an = btn.dataset.an;
@@ -2391,7 +2391,7 @@ function wireEvents() {
         }),
       });
       box.innerHTML = `
-        <strong class="${res.passed ? "up-text" : "down-text"}">${res.passed ? `${iconSvg("check", "ui-icon-xs")} PASSED` : `${iconSvg("warn", "ui-icon-xs")} FAILED`} — ${escapeAlertHtml(res.message)}</strong>
+        <strong class="${res.passed ? "up-text" : "down-text"}">${res.passed ? `${iconSvg("check", "ui-icon-xs")} PASSED` : `${iconSvg("warn", "ui-icon-xs")} FAILED`}: ${escapeAlertHtml(res.message)}</strong>
         <div style="margin-top:4px;opacity:0.85;">Tokens: ${escapeAlertHtml(res.raw_output)}</div>
       `;
     } catch (err) {

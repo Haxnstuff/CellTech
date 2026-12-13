@@ -2353,6 +2353,14 @@ input[type="range"]::-moz-range-thumb {
   border-radius: var(--well-radius, 8px);
 }
 
+#volcano-canvas {
+  height: 300px;
+}
+
+#compare-canvas {
+  height: 268px;
+}
+
 .table-toolbar {
   display: flex;
   gap: 8px;
