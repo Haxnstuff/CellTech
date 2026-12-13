@@ -1,4 +1,4 @@
-"""CellTech Studio Windows GUI Installer and Uninstaller."""
+"""CellTech Windows GUI Installer and Uninstaller."""
 
 from __future__ import annotations
 
@@ -20,10 +20,10 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
-APP_NAME = "CellTech Studio"
+APP_NAME = "CellTech"
 APP_KEY = "CellTech"
-APP_VERSION = "1.0.1"
-APP_PUBLISHER = "CellTech (Local CellGemma Wrapper)"
+APP_VERSION = "1.0.2"
+APP_PUBLISHER = "Haxnstuff"
 DEFAULT_PORT = 8765
 MODEL_NAME = "cellgemma-e4b"
 HF_GGUF_REF = "hf.co/Sandeep4235/cellgemma-e4b-GGUF:Q6_K"
@@ -382,13 +382,13 @@ class CellTechInstallerEngine:
         install_dir.mkdir(parents=True, exist_ok=True)
         payload_zip = resource_base() / "payload.zip"
         if payload_zip.exists():
-            self.log(f"Extracting CellTech Studio files into {install_dir}...")
+            self.log(f"Extracting CellTech files into {install_dir}...")
             with zipfile.ZipFile(payload_zip, "r") as zf:
                 zf.extractall(install_dir)
         else:
             # Dev fallback when running celltech_setup.py directly from repo
             src_root = Path(__file__).resolve().parent.parent
-            self.log(f"Copying CellTech Studio files from {src_root} into {install_dir}...")
+            self.log(f"Copying CellTech files from {src_root} into {install_dir}...")
             for rel in ("backend", "frontend", "assets", "model"):
                 src = src_root / rel
                 dst = install_dir / rel
@@ -562,7 +562,7 @@ class CellTechInstallerEngine:
                 arguments=target_args,
                 working_dir=install_dir,
                 icon_path=icon_path,
-                description="Launch CellTech / CellGemma Studio (Local)",
+                description="Launch CellTech",
             )
             shortcuts_created.append("Start Menu (Pin to Start ready)")
             uninst_exe = install_dir / "Uninstall-CellTech.exe"
@@ -573,7 +573,7 @@ class CellTechInstallerEngine:
                     arguments="--uninstall",
                     working_dir=install_dir,
                     icon_path=icon_path,
-                    description="Uninstall CellTech Studio",
+                    description="Uninstall CellTech",
                 )
 
         if opts.create_desktop:
@@ -583,7 +583,7 @@ class CellTechInstallerEngine:
                 arguments=target_args,
                 working_dir=install_dir,
                 icon_path=icon_path,
-                description="Launch CellTech / CellGemma Studio (Local)",
+                description="Launch CellTech",
             )
             shortcuts_created.append("Desktop")
 
@@ -595,7 +595,7 @@ class CellTechInstallerEngine:
                 arguments="--background" if launcher_exe.exists() else target_args,
                 working_dir=install_dir,
                 icon_path=icon_path,
-                description="Start CellTech Studio quietly in background at login",
+                description="Start CellTech quietly in background at login",
             )
             shortcuts_created.append("Windows Startup (silent tray)")
         elif startup_lnk.exists():
@@ -608,7 +608,7 @@ class CellTechInstallerEngine:
             write_uninstall_registry(install_dir)
 
         self.progress(100, "Installation complete.")
-        self.log("CellTech Studio installation finished cleanly.")
+        self.log("CellTech installation finished cleanly.")
         return {
             "install_dir": str(install_dir),
             "launcher": str(launcher_exe),
@@ -635,7 +635,7 @@ class CellTechInstallerEngine:
                 port = int(json.loads(cfg_file.read_text(encoding="utf-8")).get("port", DEFAULT_PORT))
             except Exception:
                 pass
-        self.progress(10, "Stopping CellTech Studio...")
+        self.progress(10, "Stopping CellTech...")
         self.log(f"Uninstalling {APP_NAME} from {install_dir}...")
         stop_running_celltech(install_dir, port=port)
 
@@ -715,7 +715,7 @@ class CellTechInstallerEngine:
             shutil.rmtree(install_dir, ignore_errors=True)
 
         self.progress(100, "Uninstall complete.")
-        self.log("CellTech Studio has been uninstalled.")
+        self.log("CellTech has been uninstalled.")
 
 
 def enable_high_dpi() -> None:
@@ -784,7 +784,7 @@ def run_gui_installer(initial_dir: Path | None = None) -> int:
     title_col = tk.Frame(header, bg="#161626")
     title_col.pack(side="left", padx=22, pady=12)
     tk.Label(
-        title_col, text="CELLTECH STUDIO SETUP", bg="#161626", fg=TEXT,
+        title_col, text="CELLTECH SETUP", bg="#161626", fg=TEXT,
         font=("Segoe UI", 14, "bold"),
     ).pack(anchor="w")
     tk.Label(
@@ -932,7 +932,7 @@ def run_gui_installer(initial_dir: Path | None = None) -> int:
 
     # ---- PAGE 3: DONE ----
     page_done = tk.Frame(body, bg=BG)
-    tk.Label(page_done, text="CellTech Studio Is Ready", bg=BG, fg=GREEN, font=("Segoe UI", 15, "bold")).pack(anchor="w", pady=(8, 6))
+    tk.Label(page_done, text="CellTech Is Ready", bg=BG, fg=GREEN, font=("Segoe UI", 15, "bold")).pack(anchor="w", pady=(8, 6))
     done_summary_var = tk.StringVar(value="")
     done_card = tk.Frame(page_done, bg=CARD, highlightbackground=CARD_BORDER, highlightthickness=1)
     done_card.pack(fill="x", pady=(4, 14))
@@ -945,12 +945,12 @@ def run_gui_installer(initial_dir: Path | None = None) -> int:
     tip_card.pack(fill="x", pady=(0, 16))
     tk.Label(
         tip_card,
-        text="Pin to Start tip: Press the Windows key, search for 'CellTech Studio', right-click it, and click Pin to Start.",
+        text="Pin to Start tip: Press the Windows key, search for 'CellTech', right-click it, and click Pin to Start.",
         bg="#172230", fg=TEXT, justify="left", wraplength=600, font=("Segoe UI", 9), padx=14, pady=10,
     ).pack(anchor="w")
 
     tk.Checkbutton(
-        page_done, text="Launch CellTech Studio now", variable=var_launch_now,
+        page_done, text="Launch CellTech now", variable=var_launch_now,
         bg=BG, fg=TEXT, selectcolor="#10101a", activebackground=BG, activeforeground=TEXT,
         font=("Segoe UI", 10, "bold"),
     ).pack(anchor="w", pady=(0, 12))
@@ -1114,7 +1114,7 @@ def run_gui_uninstaller(install_dir: Path) -> int:
         bg=CARD, fg=TEXT, selectcolor="#10101a", activebackground=CARD, activeforeground=TEXT, font=("Segoe UI", 9),
     ).pack(anchor="w", pady=2)
 
-    status_var = tk.StringVar(value="Ready to remove CellTech Studio, shortcuts, and startup entries.")
+    status_var = tk.StringVar(value="Ready to remove CellTech, shortcuts, and startup entries.")
     tk.Label(body, textvariable=status_var, bg=BG, fg=MUTED, font=("Segoe UI", 9)).pack(anchor="w", pady=(0, 8))
     pbar = ttk.Progressbar(body, mode="determinate", maximum=100)
     pbar.pack(fill="x", pady=(0, 14))
@@ -1157,7 +1157,7 @@ def main() -> int:
     exe_stem = Path(sys.executable if getattr(sys, "frozen", False) else __file__).stem.lower()
     default_uninstall = exe_stem.startswith("uninstall")
 
-    parser = argparse.ArgumentParser(description="CellTech Studio Setup & Uninstaller")
+    parser = argparse.ArgumentParser(description="CellTech Setup & Uninstaller")
     parser.add_argument("--uninstall", action="store_true", default=default_uninstall)
     parser.add_argument("--silent", action="store_true", help="Run headless without GUI (useful for automation/CI)")
     parser.add_argument("--install-dir", type=str, default=None)

@@ -1,4 +1,4 @@
-/** Main CellGemma Studio (Local) application controller. */
+/** Main CellTech application controller. */
 
 import { fetchJson, streamSsePost } from "./api.js";
 import { CellCanvas } from "./cellCanvas.js";

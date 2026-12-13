@@ -1,4 +1,4 @@
-"""FastAPI server and SSE streaming endpoints for CellGemma Studio (Local)."""
+"""FastAPI server and SSE streaming endpoints for CellTech."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ ASSETS_DIR = PROJECT_ROOT / "assets"
 
 engine = CellGemmaStudioEngine()
 
-app = FastAPI(title="CellGemma Studio (Local)", version="0.1.0")
+app = FastAPI(title="CellTech", version="1.0.2")
 
 
 @app.middleware("http")

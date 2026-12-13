@@ -1,4 +1,4 @@
-/** API and SSE streaming helpers for CellGemma Studio (Local). */
+/** API and SSE streaming helpers for CellTech. */
 
 function extractErrorMessage(data, fallback) {
   if (!data || typeof data !== "object") return fallback;

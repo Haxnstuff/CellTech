@@ -1,6 +1,6 @@
 [project]
 name = "cellgemma-wrapper"
-version = "1.0.1"
+version = "1.0.2"
 description = "Local web app for Google's CellGemma E4B (single-cell drug/CRISPR predictions and DNA/RNA Sequence Lab)."
 readme = "README.md"
 requires-python = ">=3.11"

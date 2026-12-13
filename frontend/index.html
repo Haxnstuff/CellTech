@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CellGemma Studio · Local</title>
+  <title>CellTech</title>
   <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -91,7 +91,7 @@
   <link rel="stylesheet" href="/static/css/styles.css" />
 </head>
 <body class="theme-dark">
-  <!-- Bespoke CellGemma Studio HUD SVG Icon Sprite -->
+  <!-- CellTech HUD SVG Icon Sprite -->
   <svg class="svg-sprite" aria-hidden="true" focusable="false">
     <defs>
       <symbol id="ic-settings" viewBox="0 0 16 16">
@@ -172,18 +172,20 @@
       <div class="brand-lockup">
         <svg class="brand-mark" viewBox="0 0 256 256" width="32" height="32" aria-hidden="true">
           <polygon class="mark-bg" points="32,8 248,8 248,224 224,248 8,248 8,32"/>
-          <polygon class="mark-c" points="118,56 118,82 68,82 60,90 60,166 68,174 118,174 118,200 52,200 34,182 34,74 52,56"/>
-          <polygon class="mark-g" points="222,56 222,82 168,82 160,90 160,166 168,174 196,174 196,144 176,144 176,120 222,120 222,182 204,200 152,200 134,182 134,74 152,56"/>
+          <polygon class="mark-c" points="52,56 136,56 136,82 68,82 60,90 60,166 68,174 122,174 122,200 52,200 34,182 34,74"/>
+          <polygon class="mark-g" points="136,56 222,56 222,82 191,82 191,200 165,200 165,82 136,82"/>
           <polygon class="mark-notch" points="200,236 236,200 236,220 220,236"/>
         </svg>
         <div class="brand-stack">
           <span class="brand-eyebrow">PERTURBATION STUDIO</span>
           <div class="brand-text">
-            <span class="brand-name">CELLGEMMA STUDIO</span>
+            <span class="brand-name">CELLTECH</span>
             <span class="brand-badge">LOCAL · E4B</span>
           </div>
         </div>
       </div>
+
+      <span class="topbar-watermark" aria-hidden="true">HAXNSTUFF</span>
 
       <nav class="main-nav" role="tablist" aria-label="Workspace Views">
         <button type="button" class="nav-tab active" data-tab="studio">Single-Cell Studio</button>
@@ -784,7 +786,7 @@
           </div>
           <button type="button" class="btn-ghost btn-sm" id="load-sample-custom-btn">Load Sample Tumor Cell (20 Genes)</button>
         </div>
-        <p class="muted-text">Paste a two-column <code>gene,expression</code> CSV/TSV (commas, tabs, or semicolons) or a plain list of at least 5 recognized human HGNC gene symbols. CellGemma Studio maps your profile onto the selected cell-line decoder automatically.</p>
+        <p class="muted-text">Paste a two-column <code>gene,expression</code> CSV/TSV (commas, tabs, or semicolons) or a plain list of at least 5 recognized human HGNC gene symbols. CellTech maps your profile onto the selected cell-line decoder automatically.</p>
 
         <div class="two-col-compact" style="margin-top:12px;">
           <div class="field-group">
@@ -1002,7 +1004,9 @@
               </div>
               <div class="seq-canvas-well">
                 <canvas id="seq-sim-canvas"></canvas>
-                <div id="seq-sim-hover" class="chart-tooltip hidden"></div>
+              </div>
+              <div id="seq-sim-hover" class="seq-sim-inspector is-idle" aria-live="polite">
+                <div class="seq-sim-inspector-idle">Hover or drag any strand in the simulation to inspect it here.</div>
               </div>
               <div class="seq-canvas-legend">
                 <span><i class="seq-swatch-s1"></i>Strand 1</span>

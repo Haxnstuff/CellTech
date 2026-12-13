@@ -1,4 +1,4 @@
-/** Custom chamfered HUD SVG icon helpers matching the CellGemma Studio UI sprite. */
+/** Custom chamfered HUD SVG icon helpers matching the CellTech UI sprite. */
 
 export const ICON_IDS = new Set([
   "settings",

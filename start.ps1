@@ -5,7 +5,7 @@ Set-Location $Root
 
 $VenvPython = Join-Path $Root ".venv\Scripts\python.exe"
 if (-not (Test-Path $VenvPython)) {
-    Write-Host "[CellGemma Studio] Creating virtual environment..." -ForegroundColor Cyan
+    Write-Host "[CellTech] Creating virtual environment..." -ForegroundColor Cyan
     uv venv
     if ($LASTEXITCODE -ne 0) { throw "Failed to create .venv with uv" }
     & $VenvPython -m ensurepip --upgrade | Out-Null
@@ -13,11 +13,11 @@ if (-not (Test-Path $VenvPython)) {
     if ($LASTEXITCODE -ne 0) { throw "Failed to install dependencies" }
 }
 
-Write-Host "[CellGemma Studio] Checking local Ollama server (http://127.0.0.1:11434)..." -ForegroundColor Cyan
+Write-Host "[CellTech] Checking local Ollama server (http://127.0.0.1:11434)..." -ForegroundColor Cyan
 try {
     $resp = Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/tags" -Method Get -TimeoutSec 3
     $models = ($resp.models | ForEach-Object { $_.name }) -join ", "
-    Write-Host "[CellGemma Studio] Ollama online. Models: $models" -ForegroundColor Green
+    Write-Host "[CellTech] Ollama online. Models: $models" -ForegroundColor Green
 } catch {
     Write-Warning "Ollama not reachable at http://127.0.0.1:11434. Start Ollama or configure llama-server in Settings."
 }
@@ -34,10 +34,10 @@ $LanIPs = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
     Select-Object -ExpandProperty IPAddress -Unique
 
 Write-Host ""
-Write-Host "  CellGemma Studio (Local):   $LocalUrl" -ForegroundColor Green
+Write-Host "  CellTech (Local):   $LocalUrl" -ForegroundColor Green
 if ($BindHost -eq "0.0.0.0" -and $LanIPs) {
     foreach ($ip in $LanIPs) {
-        Write-Host "  CellGemma Studio (Network): http://${ip}:$Port" -ForegroundColor Cyan
+        Write-Host "  CellTech (Network): http://${ip}:$Port" -ForegroundColor Cyan
     }
 }
 Write-Host "  Press Ctrl+C to stop." -ForegroundColor DarkGray

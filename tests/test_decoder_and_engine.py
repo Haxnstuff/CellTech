@@ -1,4 +1,4 @@
-"""Automated tests for CellGemma Studio local decoder, token hygiene, prompts, chemistry, and comparisons."""
+"""Automated tests for CellTech local decoder, token hygiene, prompts, chemistry, and comparisons."""
 
 from __future__ import annotations
 

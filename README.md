@@ -19,7 +19,7 @@ What the installer does:
 - Sets up its own Python 3.12 environment via `uv`
 - Checks for **Ollama** and **`cellgemma-e4b:latest`** and installs whichever is missing using [`model/Modelfile.cellgemma-e4b`](model/Modelfile.cellgemma-e4b) (skips the 6.8 GB download if you already have the model)
 - Optionally downloads the ~94 MB CellGemma control cells, STRING graph, and Stage 2 decoders during setup
-- Lets you create a **Start Menu** shortcut (right-click **CellTech Studio** -> **Pin to Start**), a **Desktop** shortcut, and an optional **Launch at startup** entry
+- Lets you create a **Start Menu** shortcut (right-click **CellTech** -> **Pin to Start**), a **Desktop** shortcut, and an optional **Launch at startup** entry
 - Installs a windowless tray launcher (`CellTech.exe`) and registers a normal uninstaller in Windows **Settings -> Installed Apps**
 
 ## Manual Setup (From Source)

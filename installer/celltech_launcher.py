@@ -1,4 +1,4 @@
-"""Windowless Windows system-tray launcher for CellTech / CellGemma Studio (Local)."""
+"""Windowless Windows system-tray launcher for CellTech."""
 
 from __future__ import annotations
 
@@ -278,7 +278,7 @@ class CellTechTrayApp:
             py_exe = self._find_python()
             self.log_dir.mkdir(parents=True, exist_ok=True)
             self.log_fp = self.log_path.open("a", encoding="utf-8", errors="replace")
-            self.log_fp.write(f"\n=== CellTech Studio start ({time.strftime('%Y-%m-%d %H:%M:%S')}) ===\n")
+            self.log_fp.write(f"\n=== CellTech start ({time.strftime('%Y-%m-%d %H:%M:%S')}) ===\n")
             self.log_fp.flush()
 
             env = os.environ.copy()
@@ -351,7 +351,7 @@ class CellTechTrayApp:
         try:
             self.start_server()
         except Exception as exc:
-            show_error_box("CellTech Studio", str(exc))
+            show_error_box("CellTech", str(exc))
             if self.hwnd:
                 user32.PostMessageW(self.hwnd, WM_CLOSE, 0, 0)
             return
@@ -360,7 +360,7 @@ class CellTechTrayApp:
         while time.monotonic() < deadline and not self.shutting_down:
             if self.server_proc and self.server_proc.poll() is not None:
                 show_error_box(
-                    "CellTech Studio Failed to Start",
+                    "CellTech Failed to Start",
                     f"The local backend exited unexpectedly (code {self.server_proc.returncode}).\n\n"
                     f"Check log:\n{self.log_path}",
                 )
@@ -374,13 +374,13 @@ class CellTechTrayApp:
                 msg = f"Local: {self.local_url}"
                 if lan_ip:
                     msg += f"\nLAN: http://{lan_ip}:{self.port}"
-                self._notify_balloon("CellTech Studio Ready", msg)
+                self._notify_balloon("CellTech Ready", msg)
                 return
             time.sleep(0.25)
 
         if not self.shutting_down:
             show_error_box(
-                "CellTech Studio Timeout",
+                "CellTech Timeout",
                 f"Backend did not respond on {self.local_url} within 20 seconds.\n\nCheck log:\n{self.log_path}",
             )
 
@@ -390,7 +390,7 @@ class CellTechTrayApp:
             return
         try:
             lan_ip = detect_lan_ip() if self.host == "0.0.0.0" else None
-            user32.AppendMenuW(hmenu, MF_STRING, IDM_OPEN, "Open CellTech Studio")
+            user32.AppendMenuW(hmenu, MF_STRING, IDM_OPEN, "Open CellTech")
             user32.SetMenuDefaultItem(hmenu, IDM_OPEN, 0)
             user32.AppendMenuW(hmenu, MF_STRING, IDM_COPY_LOCAL, f"Copy Local Link ({self.local_url})")
             if lan_ip:
@@ -486,7 +486,7 @@ class CellTechTrayApp:
         nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP
         nid.uCallbackMessage = WM_TRAYICON
         nid.hIcon = self.hicon
-        nid.szTip = f"CellTech Studio (port {self.port})"
+        nid.szTip = f"CellTech (port {self.port})"
         shell32.Shell_NotifyIconW(NIM_ADD, ctypes.byref(nid))
 
     def _remove_tray_icon(self) -> None:
@@ -512,10 +512,10 @@ class CellTechTrayApp:
         user32.RegisterClassExW(ctypes.byref(wc))
 
         self.hwnd = user32.CreateWindowExW(
-            0, class_name, "CellTech Studio", 0, 0, 0, 0, 0, None, None, hinst, None
+            0, class_name, "CellTech", 0, 0, 0, 0, 0, None, None, hinst, None
         )
         if not self.hwnd:
-            show_error_box("CellTech Studio", "Could not initialize Windows tray controller.")
+            show_error_box("CellTech", "Could not initialize Windows tray controller.")
             return 1
 
         self.hicon = self._load_tray_icon(hinst)
@@ -537,7 +537,7 @@ class CellTechTrayApp:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="CellTech Studio Launcher")
+    parser = argparse.ArgumentParser(description="CellTech Launcher")
     parser.add_argument("--background", action="store_true", help="Start silently in tray without opening browser")
     parser.add_argument("--host", choices=["0.0.0.0", "127.0.0.1"], default=None)
     parser.add_argument("--port", type=int, default=None)

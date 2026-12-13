@@ -318,11 +318,16 @@ class StrandContactSim {
     return null;
   }
 
-  _updateHoverReadout(hit, isGrabbed, localX = null, localY = null) {
+  _updateHoverReadout(hit, isGrabbed) {
     const el = $("seq-sim-hover");
     if (!el) return;
     if (!hit || !hit.strand) {
-      el.classList.add("hidden");
+      if (!el.classList.contains("is-idle")) {
+        el.classList.remove("is-active");
+        el.classList.add("is-idle");
+        el.style.removeProperty("--sim-accent");
+        el.innerHTML = `<div class="seq-sim-inspector-idle">Hover or drag any strand in the simulation to inspect it here.</div>`;
+      }
       return;
     }
 
@@ -334,15 +339,17 @@ class StrandContactSim {
       const dg = b.kind === "het" ? this.params.hetDg : b.kind === "hom1" ? this.params.hom1Dg : this.params.hom2Dg;
       const dgStr = dg != null ? `ΔG ${Number(dg).toFixed(2)} kcal/mol` : "transient complex";
       const spd = Math.hypot(b.vx, b.vy).toFixed(0);
-      const actionHint = isGrabbed ? "Pulling (stretch to cleave)" : `τ left ${b.ttl.toFixed(1)}s · Drag to pull apart`;
-      const seqHint = b.kind === "hom2" ? shortenSeq(this.params.s2Seq, 18) : shortenSeq(this.params.s1Seq, 18);
+      const actionHint = isGrabbed ? "Pulling (stretch to cleave)" : `τ ${b.ttl.toFixed(1)}s · Drag to pull apart`;
+      const seqHint = b.kind === "hom2" ? shortenSeq(this.params.s2Seq, 22) : shortenSeq(this.params.s1Seq, 22);
       el.innerHTML = `
-        <div style="font-weight:700;font-family:var(--font-mono,monospace);">${escapeHtml(kindLabel)}</div>
-        <div style="font-family:var(--font-mono,monospace);font-size:10.5px;margin-top:2px;opacity:0.9;">
-          ${escapeHtml(dgStr)} · ${spd} px/s @ ${this.params.tempC.toFixed(0)}°C
+        <div class="seq-sim-inspector-head">
+          <span class="seq-sim-inspector-title">${escapeHtml(kindLabel)}</span>
+          <span class="seq-sim-inspector-hint">${escapeHtml(actionHint)}</span>
         </div>
-        <div style="font-family:var(--font-mono,monospace);font-size:10.5px;opacity:0.8;">${escapeHtml(seqHint)}</div>
-        <div style="font-size:10px;opacity:0.7;margin-top:2px;">${escapeHtml(actionHint)}</div>
+        <div class="seq-sim-inspector-meta">
+          <span>${escapeHtml(dgStr)} · ${spd} px/s @ ${this.params.tempC.toFixed(0)}°C</span>
+          <span>${escapeHtml(seqHint)}</span>
+        </div>
       `;
     } else {
       const species = s.type === 1 ? this.params.s1Name || "Strand 1" : this.params.s2Name || "Strand 2";
@@ -351,26 +358,21 @@ class StrandContactSim {
       const hpDg = s.type === 1 ? this.params.hp1Dg : this.params.hp2Dg;
       const dgStr = s.hairpin && hpDg != null ? ` · ΔG ${Number(hpDg).toFixed(2)} kcal/mol` : "";
       const spd = Math.hypot(s.vx, s.vy).toFixed(0);
+      const actionHint = isGrabbed ? "Dragging strand" : "Drag to move or collide";
       el.innerHTML = `
-        <div style="font-weight:700;font-family:var(--font-mono,monospace);">${escapeHtml(species)} · ${escapeHtml(stateLabel)}</div>
-        <div style="font-family:var(--font-mono,monospace);font-size:10.5px;margin-top:2px;opacity:0.9;">
-          ${spd} px/s @ ${this.params.tempC.toFixed(0)}°C${escapeHtml(dgStr)}
+        <div class="seq-sim-inspector-head">
+          <span class="seq-sim-inspector-title">${escapeHtml(species)} · ${escapeHtml(stateLabel)}</span>
+          <span class="seq-sim-inspector-hint">${escapeHtml(actionHint)}</span>
         </div>
-        <div style="font-family:var(--font-mono,monospace);font-size:10.5px;opacity:0.8;">${escapeHtml(shortenSeq(seq, 20))}</div>
+        <div class="seq-sim-inspector-meta">
+          <span>${spd} px/s @ ${this.params.tempC.toFixed(0)}°C${escapeHtml(dgStr)}</span>
+          <span>${escapeHtml(shortenSeq(seq, 24))}</span>
+        </div>
       `;
     }
 
-    el.classList.remove("hidden");
-    const parent = el.offsetParent || this.canvas?.parentElement;
-    if (parent && localX != null && localY != null) {
-      const prect = parent.getBoundingClientRect();
-      const tw = el.offsetWidth || 210;
-      const th = el.offsetHeight || 72;
-      const tx = Math.min(Math.max(8, prect.width - tw - 8), Math.max(8, localX + 12));
-      const ty = Math.min(Math.max(8, prect.height - th - 8), Math.max(8, localY - 12));
-      el.style.left = `${tx}px`;
-      el.style.top = `${ty}px`;
-    }
+    el.classList.remove("is-idle");
+    el.classList.add("is-active");
   }
 
   _spawnSparks(x, y, count, color, speed = 85) {
@@ -1098,6 +1100,71 @@ class StrandContactSim {
       ctx.arc(sp.x, sp.y, 2.2 * alpha + 0.7, 0, Math.PI * 2);
       ctx.fillStyle = withAlpha(sp.color, alpha);
       ctx.fill();
+    }
+
+    // Draw live target reticle + pointer leader line down to the docked strand inspector panel
+    const activeTarget = this.grab || this.hovered;
+    if (activeTarget && activeTarget.strand) {
+      const b = activeTarget.bond;
+      const s = activeTarget.strand;
+      const tx = b ? b.cx : s.x;
+      const ty = b ? b.cy : s.y;
+      const ringR = b ? 23 : 16;
+      const accent = this.grab
+        ? pal.action
+        : b
+        ? b.kind === "het"
+          ? pal.up
+          : pal.warn
+        : s.type === 1
+        ? s1Col
+        : s2Col;
+      const anchorX = Math.max(18, Math.min(w - 18, tx));
+      const startY = Math.min(h - 4, ty + ringR);
+
+      ctx.save();
+      // Subtle target ring around strand/duplex (never covers it)
+      ctx.strokeStyle = withAlpha(accent, 0.78);
+      ctx.lineWidth = 1.3;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.arc(tx, ty, ringR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Pointer line down to the docked inspector panel below canvas
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = withAlpha(accent, 0.85);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(tx, startY);
+      if (Math.abs(anchorX - tx) > 2 && startY < h - 14) {
+        const elbowY = Math.min(h - 8, startY + 12);
+        ctx.lineTo(tx, elbowY);
+        ctx.lineTo(anchorX, elbowY);
+      }
+      ctx.lineTo(anchorX, h);
+      ctx.stroke();
+
+      // Anchor dot at ring edge + bottom pointer pip
+      ctx.setLineDash([]);
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(tx, startY, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(anchorX - 4, h - 5);
+      ctx.lineTo(anchorX + 4, h - 5);
+      ctx.lineTo(anchorX, h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      const inspectorEl = $("seq-sim-hover");
+      if (inspectorEl) {
+        inspectorEl.style.setProperty("--pointer-x", `${anchorX.toFixed(0)}px`);
+        inspectorEl.style.setProperty("--sim-accent", accent);
+      }
     }
 
     // Compact telemetry overlay in bottom-left
