@@ -22,7 +22,7 @@ from pathlib import Path
 
 APP_NAME = "CellTech"
 APP_KEY = "CellTech"
-APP_VERSION = "1.0.2"
+APP_VERSION = "1.0.3"
 APP_PUBLISHER = "Haxnstuff"
 DEFAULT_PORT = 8765
 MODEL_NAME = "cellgemma-e4b"

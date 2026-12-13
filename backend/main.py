@@ -28,7 +28,7 @@ ASSETS_DIR = PROJECT_ROOT / "assets"
 
 engine = CellGemmaStudioEngine()
 
-app = FastAPI(title="CellTech", version="1.0.2")
+app = FastAPI(title="CellTech", version="1.0.3")
 
 
 @app.middleware("http")
