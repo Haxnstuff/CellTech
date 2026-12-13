@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="netrunner" data-corners="chamfer" data-scanlines="on" data-grid="on" data-reduced-motion="off" class="theme-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CellGemma Studio · Local</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    (function () {
+      var root = document.documentElement;
+      function getStore(k) {
+        try { return localStorage.getItem(k); } catch (e) { return null; }
+      }
+
+      var validThemes = {
+        mocha: 1, latte: 1, obsidian: 1, paper: 1,
+        netrunner: 1, crimson: 1, synth: 1, ice: 1, toxic: 1, light: 1
+      };
+      var savedTheme = getStore("cg_theme");
+      var theme = savedTheme && validThemes[savedTheme] ? savedTheme : "netrunner";
+      root.dataset.theme = theme;
+      var lightThemes = { latte: 1, paper: 1, light: 1 };
+      var isLight = Boolean(lightThemes[theme]);
+      root.classList.toggle("theme-light", isLight);
+      root.classList.toggle("theme-dark", !isLight);
+
+      var validCorners = { chamfer: 1, sharp: 1, soft: 1 };
+      var savedCorners = getStore("cg_corners");
+      root.dataset.corners = savedCorners && validCorners[savedCorners] ? savedCorners : "chamfer";
+
+      var validToggle = { on: 1, off: 1 };
+      var savedScanlines = getStore("cg_scanlines");
+      root.dataset.scanlines = savedScanlines && validToggle[savedScanlines] ? savedScanlines : "on";
+
+      var savedGrid = getStore("cg_grid");
+      root.dataset.grid = savedGrid && validToggle[savedGrid] ? savedGrid : "on";
+
+      var savedMotion = getStore("cg_reduced_motion");
+      root.dataset.reducedMotion = savedMotion && validToggle[savedMotion] ? savedMotion : "off";
+
+      var savedGlow = getStore("cg_glow_scale");
+      var glowNum = savedGlow !== null && savedGlow !== "" ? parseFloat(savedGlow) : 1;
+      if (!isFinite(glowNum) || glowNum < 0) glowNum = 1;
+      if (glowNum > 1.5) glowNum = 1.5;
+      root.style.setProperty("--glow-scale", String(glowNum));
+
+      var rawCustom = getStore("cg_custom_colors");
+      if (rawCustom) {
+        try {
+          var parsed = JSON.parse(rawCustom);
+          if (parsed && typeof parsed === "object") {
+            var hexRe = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+            var map = [
+              ["--accent", ["--accent", "accent"]],
+              ["--action", ["--action", "action"]],
+              ["--cyber-cyan", ["--cyber-cyan", "cyber-cyan", "cyan", "cyberCyan"]],
+              ["--up", ["--up", "up"]],
+              ["--down", ["--down", "down"]]
+            ];
+            for (var i = 0; i < map.length; i++) {
+              var cssVar = map[i][0];
+              var keys = map[i][1];
+              for (var j = 0; j < keys.length; j++) {
+                var val = parsed[keys[j]];
+                if (typeof val === "string" && hexRe.test(val.trim())) {
+                  root.style.setProperty(cssVar, val.trim());
+                  break;
+                }
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        if (document.body) {
+          document.body.classList.toggle("theme-light", isLight);
+          document.body.classList.toggle("theme-dark", !isLight);
+        }
+        var sel = document.getElementById("theme-select");
+        if (sel) sel.value = theme;
+      });
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body class="theme-dark">
+  <!-- Bespoke CellGemma Studio HUD SVG Icon Sprite -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="ic-settings" viewBox="0 0 16 16">
+        <polygon points="5.5,1.8 10.5,1.8 14.2,5.5 14.2,10.5 10.5,14.2 5.5,14.2 1.8,10.5 1.8,5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="miter"/>
+        <polygon points="6.6,5.5 9.4,5.5 10.5,6.6 10.5,9.4 9.4,10.5 6.6,10.5 5.5,9.4 5.5,6.6" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M8 0.5V2M8 14V15.5M0.5 8H2M14 8H15.5" stroke="currentColor" stroke-width="1.5"/>
+      </symbol>
+      <symbol id="ic-play" viewBox="0 0 16 16">
+        <polygon points="3.5,2.2 13.6,8 3.5,13.8 3.5,11.6 9.8,8 3.5,4.4" fill="currentColor"/>
+        <polygon points="3.5,4.9 8.9,8 3.5,11.1" fill="currentColor" opacity="0.55"/>
+      </symbol>
+      <symbol id="ic-stop" viewBox="0 0 16 16">
+        <polygon points="4.5,3 11.5,3 13,4.5 13,11.5 11.5,13 4.5,13 3,11.5 3,4.5" fill="currentColor"/>
+      </symbol>
+      <symbol id="ic-pause" viewBox="0 0 16 16">
+        <polygon points="3.5,2.5 6.8,2.5 6.8,12.2 5.5,13.5 3.5,13.5" fill="currentColor"/>
+        <polygon points="9.2,3.8 10.5,2.5 12.5,2.5 12.5,13.5 9.2,13.5" fill="currentColor"/>
+      </symbol>
+      <symbol id="ic-spin" viewBox="0 0 16 16">
+        <path d="M13 7.5A5.2 5.2 0 0 0 3.7 4.4M3 8.5A5.2 5.2 0 0 0 12.3 11.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+        <polygon points="13.8,8.5 11.1,6.2 14.3,5.5" fill="currentColor"/>
+        <polygon points="2.2,7.5 4.9,9.8 1.7,10.5" fill="currentColor"/>
+      </symbol>
+      <symbol id="ic-refresh" viewBox="0 0 16 16">
+        <path d="M13 8A5 5 0 1 1 11.4 4.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+        <polyline points="11.8,1.8 12.3,4.9 9.2,5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"/>
+      </symbol>
+      <symbol id="ic-reset" viewBox="0 0 16 16">
+        <path d="M3 8A5 5 0 1 0 4.6 4.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+        <polyline points="4.2,1.8 3.7,4.9 6.8,5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"/>
+      </symbol>
+      <symbol id="ic-download" viewBox="0 0 16 16">
+        <path d="M8 2.2V10.4M4.8 7.5L8 10.8L11.2 7.5M2.5 11.2V13.4H13.5V11.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"/>
+      </symbol>
+      <symbol id="ic-up" viewBox="0 0 16 16">
+        <path d="M8 13.5V3.4M4.2 7.2L8 3.2L11.8 7.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter"/>
+      </symbol>
+      <symbol id="ic-down" viewBox="0 0 16 16">
+        <path d="M8 2.5V12.6M4.2 8.8L8 12.8L11.8 8.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter"/>
+      </symbol>
+      <symbol id="ic-arrow-right" viewBox="0 0 16 16">
+        <path d="M2.2 8H13M9.2 4.2L13.2 8L9.2 11.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"/>
+      </symbol>
+      <symbol id="ic-pulse" viewBox="0 0 16 16">
+        <polyline points="1.5,8.5 4.5,8.5 6.3,3.2 9.4,12.8 11.5,7.2 14.5,7.2" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"/>
+      </symbol>
+      <symbol id="ic-zoom-in" viewBox="0 0 16 16">
+        <path d="M8 3.2V12.8M3.2 8H12.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/>
+      </symbol>
+      <symbol id="ic-zoom-out" viewBox="0 0 16 16">
+        <path d="M3.2 8H12.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/>
+      </symbol>
+      <symbol id="ic-reticle" viewBox="0 0 16 16">
+        <circle cx="8" cy="8" r="4.2" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M8 1.5V3.6M8 12.4V14.5M1.5 8H3.6M12.4 8H14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+        <rect x="7.2" y="7.2" width="1.6" height="1.6" fill="currentColor"/>
+      </symbol>
+      <symbol id="ic-check" viewBox="0 0 16 16">
+        <polyline points="2.8,8.4 6.4,12 13.4,4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"/>
+      </symbol>
+      <symbol id="ic-close" viewBox="0 0 16 16">
+        <path d="M3.6 3.6L12.4 12.4M12.4 3.6L3.6 12.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/>
+      </symbol>
+      <symbol id="ic-fail" viewBox="0 0 16 16">
+        <polygon points="5.2,1.8 10.8,1.8 14.2,5.2 14.2,10.8 10.8,14.2 5.2,14.2 1.8,10.8 1.8,5.2" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M5.5 5.5L10.5 10.5M10.5 5.5L5.5 10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+      </symbol>
+      <symbol id="ic-warn" viewBox="0 0 16 16">
+        <polygon points="8,2 14.4,13.4 1.6,13.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="miter"/>
+        <path d="M8 5.8V9.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+        <rect x="7.1" y="10.7" width="1.8" height="1.6" fill="currentColor"/>
+      </symbol>
+    </defs>
+  </svg>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand-lockup">
+        <svg class="brand-mark" viewBox="0 0 256 256" width="32" height="32" aria-hidden="true">
+          <polygon class="mark-bg" points="32,8 248,8 248,224 224,248 8,248 8,32"/>
+          <polygon class="mark-c" points="118,56 118,82 68,82 60,90 60,166 68,174 118,174 118,200 52,200 34,182 34,74 52,56"/>
+          <polygon class="mark-g" points="222,56 222,82 168,82 160,90 160,166 168,174 196,174 196,144 176,144 176,120 222,120 222,182 204,200 152,200 134,182 134,74 152,56"/>
+          <polygon class="mark-notch" points="200,236 236,200 236,220 220,236"/>
+        </svg>
+        <div class="brand-stack">
+          <span class="brand-eyebrow">PERTURBATION STUDIO</span>
+          <div class="brand-text">
+            <span class="brand-name">CELLGEMMA STUDIO</span>
+            <span class="brand-badge">LOCAL · E4B</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="main-nav" role="tablist" aria-label="Workspace Views">
+        <button type="button" class="nav-tab active" data-tab="studio">Single-Cell Studio</button>
+        <button type="button" class="nav-tab" data-tab="batch">Batch &amp; Compare</button>
+        <button type="button" class="nav-tab" data-tab="custom">Custom Cell</button>
+        <button type="button" class="nav-tab" data-tab="sequence">Sequence Lab</button>
+      </nav>
+
+      <div class="top-actions">
+        <button type="button" class="status-pill" id="backend-status-btn" title="Open Engine Settings &amp; Diagnostics">
+          <span class="status-dot" id="backend-status-dot"></span>
+          <span id="backend-status-label">Checking backend...</span>
+        </button>
+        <select id="theme-select" class="theme-select" aria-label="Color Theme">
+          <optgroup label="Easy-Going &amp; Simple">
+            <option value="mocha">Velvet Mocha</option>
+            <option value="latte">Oat Latte</option>
+            <option value="obsidian">Clean Slate</option>
+            <option value="paper">Lab Notebook</option>
+          </optgroup>
+          <optgroup label="Vivid Fluorescence">
+            <option value="netrunner">Biolume Dusk</option>
+            <option value="crimson">Heme Pulse</option>
+            <option value="synth">Rhodamine</option>
+            <option value="ice">Cryo Glass</option>
+            <option value="toxic">GFP Assay</option>
+            <option value="light">Daylight Assay</option>
+          </optgroup>
+        </select>
+        <button type="button" class="icon-btn" id="settings-open-btn" title="Inference Settings &amp; Diagnostics"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-settings"></use></svg> Settings</button>
+      </div>
+    </header>
+
+    <!-- First-boot Asset Download Banner (hidden when ready) -->
+    <div id="asset-banner" class="asset-banner hidden">
+      <div class="asset-banner-info">
+        <span class="eyebrow">ASSET CACHE SYNC</span>
+        <strong id="asset-banner-title">Official CellGemma Datasets Needed</strong>
+        <span id="asset-banner-desc">Download official controls, STRING knowledge graph, and Stage 2 decoders from Hugging Face (~96 MB).</span>
+      </div>
+      <div class="asset-banner-actions">
+        <div class="progress-bar-wrap hidden" id="asset-progress-wrap">
+          <div class="progress-bar-fill" id="asset-progress-fill"></div>
+        </div>
+        <button type="button" class="btn-primary btn-sm" id="asset-download-btn">Download Official Assets</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: SINGLE-CELL STUDIO -->
+    <main id="tab-studio" class="tab-panel active">
+      <!-- Preset Bar -->
+      <section class="preset-bar">
+        <div class="preset-group">
+          <span class="preset-label">Drugs</span>
+          <div id="drug-preset-pills" class="pill-row"></div>
+        </div>
+        <div class="preset-divider"></div>
+        <div class="preset-group">
+          <span class="preset-label">CRISPR KD</span>
+          <div id="crispr-preset-pills" class="pill-row"></div>
+        </div>
+        <div id="custom-presets-divider" class="preset-divider hidden"></div>
+        <div id="custom-presets-group" class="preset-group hidden">
+          <span class="preset-label">Saved</span>
+          <div id="custom-preset-pills" class="pill-row"></div>
+        </div>
+        <div class="preset-run-wrap">
+          <button type="button" class="btn-primary" id="run-btn"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-play"></use></svg> Run CellGemma</button>
+          <button type="button" class="btn-danger hidden" id="stop-btn"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-stop"></use></svg> Stop</button>
+        </div>
+      </section>
+      <div id="run-alert" class="run-alert hidden" role="alert"></div>
+
+      <!-- Workspace Grid: Controls Sidebar + Hero Cell Canvas -->
+      <section class="studio-grid">
+        <aside class="controls-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="eyebrow">01 · PROTOCOL</span>
+              <h2>Experiment Setup</h2>
+            </div>
+            <button type="button" id="custom-cell-active-badge" class="mini-badge mini-badge-btn hidden" title="Custom cell baseline active — click to switch back to built-in cells">Custom Cell <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg></button>
+          </div>
+
+          <div class="field-group">
+            <label for="dataset-select" title="Choose the human cell line and Stage 2 expression decoder">Cell Line &amp; Dataset</label>
+            <select id="dataset-select" class="input"></select>
+          </div>
+
+          <div class="field-group">
+            <label title="Test a small-molecule drug, silence a human gene via CRISPRi, or write a custom perturbation prompt">Perturbation Type</label>
+            <div class="segmented" id="modality-segmented">
+              <button type="button" class="seg-btn active" data-kind="drug">Drug</button>
+              <button type="button" class="seg-btn" data-kind="crispr">CRISPR Gene</button>
+              <button type="button" class="seg-btn" data-kind="raw">Custom Prompt</button>
+            </div>
+          </div>
+
+          <!-- Drug Fields -->
+          <div id="drug-fields">
+            <div class="drug-library-block">
+              <label for="drug-library-select">Verified Drug Library (21 Compounds)</label>
+              <div class="drug-library-row">
+                <select id="drug-category-filter" class="input" aria-label="Filter Drug Class">
+                  <option value="all" selected>All Classes</option>
+                  <option value="Epigenetic">Epigenetic</option>
+                  <option value="Kinase">Kinase</option>
+                  <option value="Proteostasis &amp; Apoptosis">Proteostasis &amp; Apoptosis</option>
+                  <option value="Neuromodulator">Neuromodulator</option>
+                  <option value="DNA Damage & Signaling">DNA &amp; Signaling</option>
+                </select>
+                <select id="drug-library-select" class="input" aria-label="Select Verified Drug"></select>
+              </div>
+              <div id="drug-role-hint" class="field-hint">Pick a drug class or compound, or expand Custom SMILES below.</div>
+            </div>
+            <div class="field-group">
+              <div class="label-row">
+                <label for="dose-slider" title="Micromolar drug dose applied to the cell (0.001 to 1000 µM)">Dose Concentration</label>
+                <span class="mono-val" id="dose-readout">0.50 µM</span>
+              </div>
+              <div class="dose-controls-row">
+                <input type="range" id="dose-slider" min="0.05" max="10.0" step="0.05" value="0.50" />
+                <input type="number" id="dose-input" class="input mono-input dose-num-input" min="0.001" max="1000" step="any" value="0.50" aria-label="Exact Concentration uM" />
+              </div>
+              <div class="dose-chips" role="group" aria-label="Quick Dose Presets">
+                <button type="button" class="dose-chip" data-dose="0.01">0.01 µM</button>
+                <button type="button" class="dose-chip" data-dose="0.1">0.1 µM</button>
+                <button type="button" class="dose-chip active" data-dose="0.5">0.5 µM</button>
+                <button type="button" class="dose-chip" data-dose="1.0">1 µM</button>
+                <button type="button" class="dose-chip" data-dose="5.0">5 µM</button>
+                <button type="button" class="dose-chip" data-dose="10.0">10 µM</button>
+              </div>
+            </div>
+            <details id="smiles-advanced-details" class="compact-details">
+              <summary class="compact-details-summary">
+                <span>Custom Compound &amp; SMILES</span>
+                <span id="smiles-summary-badge" class="details-meta-pill is-ok">Valid SMILES</span>
+              </summary>
+              <div class="compact-details-body">
+                <div class="field-group">
+                  <label for="drug-name-input">Compound Name</label>
+                  <input type="text" id="drug-name-input" class="input" value="Panobinostat" maxlength="80" />
+                </div>
+                <div class="field-group" style="margin-bottom:0;">
+                  <label for="smiles-input" title="SMILES is a compact text formula describing molecular atoms and bonds">Canonical SMILES</label>
+                  <textarea id="smiles-input" class="input mono-input" rows="2" spellcheck="false" placeholder="Cc1[nH]c2ccccc2c1CCNCc1ccc(/C=C/C(=O)NO)cc1"></textarea>
+                  <div id="smiles-status-bar" class="smiles-status-bar is-ok">
+                    <span id="smiles-status-text" class="smiles-status-text"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-check"></use></svg> Valid SMILES</span>
+                    <div class="smiles-mini-actions">
+                      <button type="button" class="dose-chip" id="smiles-restore-btn" title="Restore last valid SMILES">Restore</button>
+                      <button type="button" class="dose-chip" id="smiles-clear-btn" title="Clear SMILES">Clear</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <!-- CRISPR Fields -->
+          <div id="crispr-fields" class="hidden">
+            <div class="field-group autocomplete-wrap">
+              <label for="gene-input" title="Type a human HGNC gene symbol (like MYC) or biological keyword (like ribosome or kinase)">Target Human Gene (Symbol or Function)</label>
+              <input type="text" id="gene-input" class="input mono-input" value="MYC" maxlength="24" autocomplete="off" spellcheck="false" placeholder="e.g. MYC, DNMT1, or ribosome" />
+              <div id="gene-autocomplete" class="autocomplete-list hidden"></div>
+            </div>
+            <div class="featured-chips" id="featured-gene-chips"></div>
+          </div>
+
+          <!-- Raw Perturbation Fields -->
+          <div id="raw-fields" class="hidden">
+            <div class="field-group" style="margin-bottom:8px;">
+              <label>Prompt Templates</label>
+              <div id="raw-template-chips" class="featured-chips"></div>
+            </div>
+            <div class="field-group">
+              <label for="raw-pert-input">Custom Perturbation Block (Cytokine, Combo CRISPR, etc.)</label>
+              <textarea id="raw-pert-input" class="input mono-input" rows="4" placeholder="Cytokine: Interferon-gamma&#10;Concentration: 10 ng/mL"></textarea>
+            </div>
+          </div>
+
+          <details id="run-options-details" class="compact-details">
+            <summary class="compact-details-summary">
+              <span>Cell &amp; Run Options</span>
+              <span id="run-options-summary" class="details-meta-pill">Cell #0 · 512 tok · Temp 0.0</span>
+            </summary>
+            <div class="compact-details-body">
+              <div class="field-group" id="cell-idx-group">
+                <div class="label-row">
+                  <label for="cell-idx-slider" title="Choose which individual baseline cell (#0-#99) from the dataset to perturb">Single Control Cell</label>
+                  <div class="smiles-mini-actions">
+                    <button type="button" class="dose-chip" id="cell-random-btn" title="Pick a random control cell">Random</button>
+                    <span class="mono-val" id="cell-idx-readout">Cell #0</span>
+                  </div>
+                </div>
+                <input type="range" id="cell-idx-slider" min="0" max="99" step="1" value="0" />
+              </div>
+
+              <div class="two-col-compact">
+                <div class="field-group">
+                  <label for="max-tokens-select" title="More tokens predict deeper gene lists but take a few extra seconds">Token Depth</label>
+                  <select id="max-tokens-select" class="input">
+                    <option value="180">180 (Quick ~3s)</option>
+                    <option value="512" selected>512 (Standard ~9s)</option>
+                    <option value="1024">1024 (Deep ~18s)</option>
+                    <option value="2048">2048 (Full)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="temp-select" title="0.0 gives repeatable deterministic predictions; higher values sample stochastic variance">Sampling Temp</label>
+                  <select id="temp-select" class="input">
+                    <option value="0.0" selected>0.0 (Deterministic)</option>
+                    <option value="0.3">0.3 (Low Variance)</option>
+                    <option value="0.7">0.7 (Model Card)</option>
+                    <option value="1.0">1.0 (Exploratory)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="save-preset-row" style="margin-bottom:0;">
+                <button type="button" class="btn-ghost btn-sm full-width" id="save-custom-preset-btn"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-download"></use></svg> Save Current Setup as Custom Preset</button>
+              </div>
+            </div>
+          </details>
+
+          <!-- 3D Input Preview Inset -->
+          <div class="inset-viz-card">
+            <div class="inset-viz-header">
+              <span id="inset-viz-title">3D Compound Structure</span>
+              <span id="inset-viz-meta" class="mono-muted">Drag to rotate</span>
+            </div>
+            <div class="diagram-toolbar diagram-toolbar-compact" role="toolbar" aria-label="3D Structure Controls">
+              <div class="diag-group">
+                <button type="button" class="diag-pill active" id="mol-spin-btn" title="Toggle Auto-Spin"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-spin"></use></svg> Spin</button>
+                <button type="button" class="diag-pill active" id="mol-labels-btn" title="Toggle Atom / Gene Labels">Labels</button>
+              </div>
+              <div class="diag-group diag-group-end">
+                <button type="button" class="diag-icon-btn" id="mol-reset-btn" title="Reset 3D View" aria-label="Reset 3D View"><svg class="ui-icon ui-icon-sm" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-reset"></use></svg></button>
+                <button type="button" class="diag-pill" id="mol-png-btn" title="Export 3D Preview as PNG"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-download"></use></svg> PNG</button>
+              </div>
+            </div>
+            <div class="mol-canvas-wrap">
+              <canvas id="mol-canvas" width="290" height="170"></canvas>
+            </div>
+            <div id="mol-hover-readout" class="mol-hover-readout">Drag to orbit · hover node to inspect</div>
+          </div>
+        </aside>
+
+        <!-- Hero Cell Canvas + Streaming Telemetry -->
+        <div class="hero-column">
+          <div class="hero-stage-card">
+            <div class="diagram-toolbar cell-toolbar" role="toolbar" aria-label="Single-Cell Bio-HUD Controls">
+              <div class="diag-group" role="group" aria-label="Compartment Filter">
+                <button type="button" class="diag-pill cell-loc-btn active" data-loc="all">All</button>
+                <button type="button" class="diag-pill cell-loc-btn" data-loc="nucleus">Nucleus</button>
+                <button type="button" class="diag-pill cell-loc-btn" data-loc="cytoplasm">Cytoplasm</button>
+                <button type="button" class="diag-pill cell-loc-btn" data-loc="surface">Surface</button>
+              </div>
+              <span class="diag-sep" aria-hidden="true"></span>
+              <div class="diag-group">
+                <select id="cell-dir-filter" class="diag-select" aria-label="Direction Filter">
+                  <option value="both" selected>All Shifts</option>
+                  <option value="up">+UP Only</option>
+                  <option value="down">-DOWN Only</option>
+                </select>
+                <select id="cell-labels-mode" class="diag-select" aria-label="Gene Labels Mode">
+                  <option value="featured" selected>Labels: Featured</option>
+                  <option value="all">Labels: Dense (Top 20)</option>
+                  <option value="off">Labels: Off</option>
+                </select>
+              </div>
+              <span class="diag-sep" aria-hidden="true"></span>
+              <div class="diag-group diag-group-end">
+                <button type="button" class="diag-pill active" id="cell-reticle-btn" title="Toggle HUD Reticles"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-reticle"></use></svg> Reticle</button>
+                <button type="button" class="diag-pill" id="cell-pause-btn" title="Pause / Resume Bio-HUD"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-pause"></use></svg> Pause</button>
+                <button type="button" class="diag-icon-btn" id="cell-zoom-in-btn" title="Zoom In" aria-label="Zoom In"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-zoom-in"></use></svg></button>
+                <button type="button" class="diag-icon-btn" id="cell-zoom-out-btn" title="Zoom Out" aria-label="Zoom Out"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-zoom-out"></use></svg></button>
+                <button type="button" class="diag-icon-btn" id="cell-zoom-reset-btn" title="Reset Zoom &amp; Pan" aria-label="Reset View"><svg class="ui-icon ui-icon-sm" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-reset"></use></svg></button>
+                <button type="button" class="diag-pill" id="cell-png-btn" title="Export Bio-HUD PNG"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-download"></use></svg> PNG</button>
+              </div>
+            </div>
+            <div class="cell-canvas-wrap">
+              <div class="stage-overlay-top">
+                <div id="stage-phase-pill" class="stage-phase-pill">Ready · Click <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-play"></use></svg> Run CellGemma</div>
+                <div class="stage-legend">
+                  <span><i class="dot-up"></i>+UP Transcripts</span>
+                  <span><i class="dot-down"></i>−DOWN Transcripts</span>
+                  <span><i class="dot-base"></i>Baseline</span>
+                </div>
+              </div>
+              <canvas id="cell-canvas"></canvas>
+              <div id="gene-tooltip" class="gene-tooltip hidden"></div>
+              <div id="cell-pinned-card" class="cell-pinned-card hidden"></div>
+            </div>
+          </div>
+
+          <!-- Verdict & Hygiene Strip -->
+          <div class="verdict-card">
+            <div class="verdict-main">
+              <div class="verdict-top-row">
+                <div class="verdict-meta-left">
+                  <span class="eyebrow">02 · TELEMETRY</span>
+                  <span id="verdict-badge" class="verdict-badge">Idle</span>
+                </div>
+                <div class="verdict-actions">
+                  <button type="button" class="btn-ghost btn-sm hidden" id="inspect-prompt-btn">Prompt &amp; Tokens</button>
+                  <button type="button" class="btn-ghost btn-sm hidden" id="download-csv-btn"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-download"></use></svg> CSV</button>
+                  <button type="button" class="btn-ghost btn-sm hidden" id="download-json-btn"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-download"></use></svg> JSON</button>
+                </div>
+              </div>
+              <h3 id="verdict-headline" class="verdict-headline" data-text="">Pick a drug or gene above, then click Run CellGemma.</h3>
+              <p id="verdict-summary" class="verdict-summary">Predicts which human genes turn up (+) or down (−) inside a single cell, maps where they act (nucleus, cytoplasm, surface), and computes continuous expression shifts locally.</p>
+            </div>
+            <div class="metrics-strip">
+              <div class="metric-chip" title="Count of genes predicted to increase in expression after perturbation">
+                <span class="metric-k"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-up"></use></svg> Upregulated</span>
+                <span class="metric-v up-text" id="metric-up">—</span>
+              </div>
+              <div class="metric-chip" title="Count of genes predicted to decrease in expression after perturbation">
+                <span class="metric-k"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-down"></use></svg> Downregulated</span>
+                <span class="metric-v down-text" id="metric-down">—</span>
+              </div>
+              <div class="metric-chip" title="Local model generation speed in tokens per second">
+                <span class="metric-k">Speed</span>
+                <span class="metric-v" id="metric-speed">—</span>
+              </div>
+              <div class="metric-chip" title="Percentage of emitted model tokens matching valid human HGNC gene symbols without duplicates or subword leaks">
+                <span class="metric-k">Token Hygiene</span>
+                <span class="metric-v" id="metric-hygiene">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Analytics Tabs -->
+          <div class="analytics-card">
+            <div class="analytics-header-bar">
+              <span class="eyebrow">03 · TRANSCRIPTOMIC READOUT</span>
+              <div class="analytics-tabs">
+                <button type="button" class="an-tab active" data-an="bars">Top Shifts</button>
+                <button type="button" class="an-tab" data-an="volcano">Baseline vs. Shift Plot</button>
+                <button type="button" class="an-tab" data-an="table">Full Gene Table</button>
+              </div>
+            </div>
+
+            <!-- Subtab: Top Shifts Equalizer Bars -->
+            <div id="an-bars" class="an-panel active">
+              <div class="bars-grid">
+                <div>
+                  <div class="bars-col-title up-text"><svg class="ui-icon ui-icon-sm" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-up"></use></svg> Top Upregulated Genes (Residual / LFC)</div>
+                  <div id="bars-up-list" class="bars-list"></div>
+                </div>
+                <div>
+                  <div class="bars-col-title down-text"><svg class="ui-icon ui-icon-sm" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-down"></use></svg> Top Downregulated Genes (Residual / LFC)</div>
+                  <div id="bars-down-list" class="bars-list"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subtab: Baseline vs Predicted LFC Scatter -->
+            <div id="an-volcano" class="an-panel">
+              <div class="diagram-toolbar" role="toolbar" aria-label="Baseline vs Shift Plot Controls">
+                <div class="diag-group">
+                  <select id="volcano-y-mode" class="diag-select" aria-label="Y-Axis Metric">
+                    <option value="lfc" selected>Y: Predicted LFC</option>
+                    <option value="residual">Y: Stage 2 Residual</option>
+                  </select>
+                  <select id="volcano-color-mode" class="diag-select" aria-label="Point Coloring">
+                    <option value="direction" selected>Color: Direction</option>
+                    <option value="compartment">Color: Compartment</option>
+                  </select>
+                </div>
+                <label class="diag-slider-wrap" for="volcano-labels-slider">
+                  <span>Labels</span>
+                  <input type="range" id="volcano-labels-slider" class="diag-range" min="0" max="20" step="1" value="8" />
+                  <span id="volcano-labels-val" class="mono-val">8</span>
+                </label>
+                <div class="diag-group diag-group-end">
+                  <input type="search" id="volcano-search-input" class="diag-search" placeholder="Search gene..." aria-label="Search gene in plot" />
+                  <button type="button" class="diag-icon-btn" id="volcano-reset-btn" title="Reset Plot View" aria-label="Reset Plot View"><svg class="ui-icon ui-icon-sm" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-reset"></use></svg></button>
+                  <button type="button" class="diag-pill" id="volcano-png-btn" title="Export Plot PNG"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-download"></use></svg> PNG</button>
+                </div>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="volcano-canvas" width="760" height="290"></canvas>
+                <div id="volcano-tooltip" class="chart-tooltip hidden"></div>
+              </div>
+            </div>
+
+            <!-- Subtab: Full Searchable Gene Table -->
+            <div id="an-table" class="an-panel">
+              <div class="table-toolbar">
+                <input type="text" id="table-search-input" class="input input-sm" placeholder="Filter gene symbol or function..." />
+                <select id="table-loc-filter" class="input input-sm">
+                  <option value="all">All Compartments</option>
+                  <option value="surface">Surface / Membrane</option>
+                  <option value="nucleus">Nucleus</option>
+                  <option value="cytoplasm">Cytoplasm</option>
+                </select>
+                <select id="table-dir-filter" class="input input-sm">
+                  <option value="all">Up &amp; Down</option>
+                  <option value="up">Only +UP</option>
+                  <option value="down">Only −DOWN</option>
+                </select>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th title="Order emitted by CellGemma Stage 1">Rank</th>
+                      <th title="Signed gene token (+ increased, - decreased)">Token</th>
+                      <th title="Primary cellular localization">Compartment</th>
+                      <th title="Untreated control cell baseline expression">Ctrl</th>
+                      <th title="Control expression plus dataset-wide average shift">Baseline</th>
+                      <th title="Final predicted post-perturbation expression">Predicted</th>
+                      <th title="Log-Fold Change: Predicted minus Control (+ up, - down)">LFC</th>
+                      <th title="Cell-specific Stage 2 shift beyond dataset mean">Residual</th>
+                      <th>Function</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gene-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: BATCH SCREEN & RUN COMPARISON -->
+    <main id="tab-batch" class="tab-panel">
+      <div id="batch-alert" class="run-alert hidden" role="alert"></div>
+      <div class="two-pane-layout">
+        <!-- Left: Virtual Screen Builder -->
+        <section class="panel-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="eyebrow">BATCH QUEUE</span>
+              <h2>Virtual Screen Builder</h2>
+            </div>
+            <span class="mono-muted">Sequential Queue</span>
+          </div>
+          <p class="muted-text">Run dose-response sweeps, multi-cell replicate averages (reducing single-cell noise), or multi-perturbation drug/CRISPR panels.</p>
+
+          <div class="field-group">
+            <label>Quick Screen Templates</label>
+            <div class="template-btn-row">
+              <button type="button" class="btn-ghost btn-sm" id="tpl-dose-sweep">Panobinostat Dose Sweep</button>
+              <button type="button" class="btn-ghost btn-sm" id="tpl-multicell">Multi-Cell Avg (Cells #0–#4)</button>
+              <button type="button" class="btn-ghost btn-sm" id="tpl-drug-panel">4-Drug Oncology Panel</button>
+              <button type="button" class="btn-ghost btn-sm" id="batch-add-current-btn" title="Append the currently configured Studio experiment to this queue"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-zoom-in"></use></svg> Add Current Studio Setup</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label>Queued Experiments</label>
+              <span id="batch-queue-count" class="mono-muted">0 items</span>
+            </div>
+            <div id="batch-queue-visual" class="batch-queue-visual"></div>
+          </div>
+
+          <div class="field-group">
+            <label for="batch-tracked-genes">Track Specific Target Genes (comma-separated, optional)</label>
+            <input type="text" id="batch-tracked-genes" class="input mono-input" value="CALR, H1-0, H3-3B, MDM2, GPNMB, MYC, HSPA5, TXNRD1" />
+          </div>
+
+          <details id="batch-json-details" class="compact-details" style="margin-bottom:12px;">
+            <summary class="compact-details-summary">
+              <span>Edit Raw Queue JSON (Advanced)</span>
+              <span class="details-meta-pill">1–32 specs</span>
+            </summary>
+            <div class="compact-details-body">
+              <div class="field-group" style="margin-bottom:0;">
+                <textarea id="batch-queue-json" class="input mono-input" rows="8" spellcheck="false" aria-label="Raw Batch Queue JSON"></textarea>
+              </div>
+            </div>
+          </details>
+
+          <div class="two-col-compact">
+            <div class="field-group">
+              <label for="batch-tokens-select">Tokens per Item</label>
+              <select id="batch-tokens-select" class="input">
+                <option value="128">128 (Fast)</option>
+                <option value="256" selected>256 (Balanced)</option>
+                <option value="512">512 (Deep)</option>
+              </select>
+            </div>
+            <div class="field-group field-align-end">
+              <div class="row-gap full-width">
+                <button type="button" class="btn-primary full-width" id="run-batch-btn"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-play"></use></svg> Run Batch Screen</button>
+                <button type="button" class="btn-danger hidden" id="stop-batch-btn"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-stop"></use></svg> Stop</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="batch-progress-box" class="batch-progress hidden">
+            <div class="label-row">
+              <span id="batch-progress-label">Running item...</span>
+              <span id="batch-progress-pct" class="mono-val">0%</span>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" id="batch-progress-fill"></div></div>
+          </div>
+
+          <div id="batch-results-area" class="hidden" style="margin-top:14px;">
+            <div class="card-header">
+              <h3>Perturbation × Gene LFC Matrix</h3>
+              <button type="button" class="btn-ghost btn-sm" id="batch-csv-btn"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-download"></use></svg> Export Matrix CSV</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table heatmap-table" id="batch-heatmap-table"></table>
+            </div>
+            <h3 class="sub-section-title">Mean LFC Across Screen</h3>
+            <div id="batch-mean-summary" class="mean-chips"></div>
+          </div>
+        </section>
+
+        <!-- Right: Run History & Side-by-Side Comparison -->
+        <section class="panel-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="eyebrow">DIFFERENTIAL ARCHIVE</span>
+              <h2>Saved Runs &amp; Differential Comparison</h2>
+            </div>
+            <button type="button" class="btn-ghost btn-sm" id="refresh-runs-btn"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-refresh"></use></svg> Refresh</button>
+          </div>
+
+          <div class="compare-picker">
+            <div class="field-group">
+              <label for="compare-a-select">Run A</label>
+              <select id="compare-a-select" class="input"></select>
+            </div>
+            <div class="field-group">
+              <label for="compare-b-select">Run B</label>
+              <select id="compare-b-select" class="input"></select>
+            </div>
+            <div class="field-group field-align-end">
+              <button type="button" class="btn-primary" id="compare-btn">Compare A vs B</button>
+            </div>
+          </div>
+
+          <div id="compare-output" class="hidden">
+            <div class="metrics-strip" style="margin-bottom:12px;">
+              <div class="metric-chip" title="Linear correlation (-1 to +1) between Run A and Run B predicted gene shifts"><span class="metric-k">Pearson r</span><span class="metric-v" id="cmp-pearson">—</span></div>
+              <div class="metric-chip" title="Rank-order correlation (-1 to +1) between Run A and Run B predicted gene shifts"><span class="metric-k">Spearman ρ</span><span class="metric-v" id="cmp-spearman">—</span></div>
+              <div class="metric-chip" title="Number of genes significantly shifted in both Run A and Run B"><span class="metric-k">Shared Genes</span><span class="metric-v" id="cmp-shared">—</span></div>
+              <div class="metric-chip" title="Genes moving in opposite directions between Run A and Run B"><span class="metric-k">Opposite</span><span class="metric-v" id="cmp-opposite">—</span></div>
+            </div>
+            <div class="diagram-toolbar" role="toolbar" aria-label="Compare Scatter Controls">
+              <div class="diag-group" role="group" aria-label="Category Filters">
+                <button type="button" class="diag-pill cmp-cat-btn active" data-cat="shared_up"><i class="cat-dot cat-dot-up"></i>Shared +UP</button>
+                <button type="button" class="diag-pill cmp-cat-btn active" data-cat="shared_down"><i class="cat-dot cat-dot-down"></i>Shared −DN</button>
+                <button type="button" class="diag-pill cmp-cat-btn active" data-cat="opposite"><i class="cat-dot cat-dot-opp"></i>Opposite</button>
+                <button type="button" class="diag-pill cmp-cat-btn active" data-cat="a_only"><i class="cat-dot cat-dot-a"></i>A Only</button>
+                <button type="button" class="diag-pill cmp-cat-btn active" data-cat="b_only"><i class="cat-dot cat-dot-b"></i>B Only</button>
+              </div>
+              <label class="diag-slider-wrap" for="cmp-labels-slider">
+                <span>Labels</span>
+                <input type="range" id="cmp-labels-slider" class="diag-range" min="0" max="20" step="1" value="7" />
+                <span id="cmp-labels-val" class="mono-val">7</span>
+              </label>
+              <div class="diag-group diag-group-end">
+                <button type="button" class="diag-icon-btn" id="cmp-reset-btn" title="Reset Scatter View" aria-label="Reset Scatter View"><svg class="ui-icon ui-icon-sm" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-reset"></use></svg></button>
+                <button type="button" class="diag-pill" id="cmp-png-btn" title="Export Scatter PNG"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-download"></use></svg> PNG</button>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="compare-canvas" width="540" height="260"></canvas>
+              <div id="compare-tooltip" class="chart-tooltip hidden"></div>
+            </div>
+            <div class="compare-lists">
+              <div>
+                <h4 class="up-text">Shared +UP</h4>
+                <ul id="cmp-up-list" class="mini-gene-list"></ul>
+              </div>
+              <div>
+                <h4 class="down-text">Shared −DOWN</h4>
+                <ul id="cmp-down-list" class="mini-gene-list"></ul>
+              </div>
+              <div>
+                <h4 class="warn-text">Opposite Signs</h4>
+                <ul id="cmp-opp-list" class="mini-gene-list"></ul>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="sub-section-title">Run History (data/runs)</h3>
+          <div id="runs-history-list" class="runs-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 3: CUSTOM CONTROL CELL (BYO DATA) -->
+    <main id="tab-custom" class="tab-panel">
+      <section class="panel-card custom-panel-wrap">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="eyebrow">BYO EXPRESSION MATRIX</span>
+            <h2>Bring Your Own Control Cell (CSV / Ranked Gene List)</h2>
+          </div>
+          <button type="button" class="btn-ghost btn-sm" id="load-sample-custom-btn">Load Sample Tumor Cell (20 Genes)</button>
+        </div>
+        <p class="muted-text">Paste a two-column <code>gene,expression</code> CSV/TSV (commas, tabs, or semicolons) or a plain list of at least 5 recognized human HGNC gene symbols. CellGemma Studio maps your profile onto the selected cell-line decoder automatically.</p>
+
+        <div class="two-col-compact" style="margin-top:12px;">
+          <div class="field-group">
+            <label for="custom-dataset-select">Target Decoder Calibration</label>
+            <select id="custom-dataset-select" class="input"></select>
+          </div>
+          <div class="field-group">
+            <label for="custom-file-input">Or Upload CSV / TXT File</label>
+            <input type="file" id="custom-file-input" class="input" accept=".csv,.tsv,.txt" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="custom-cell-textarea">Control Cell Expression Input</label>
+          <textarea id="custom-cell-textarea" class="input mono-input" rows="8" placeholder="gene,expression&#10;TMSB4X,6.15&#10;EEF1A1,5.74&#10;ACTB,5.61&#10;GAPDH,4.85&#10;MYC,3.92&#10;..."></textarea>
+        </div>
+
+        <div class="row-gap">
+          <button type="button" class="btn-ghost" id="validate-custom-btn">Validate &amp; Preview Coverage</button>
+          <button type="button" class="btn-primary" id="apply-custom-btn">Apply Custom Cell to Studio <svg class="ui-icon ui-icon-sm" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-arrow-right"></use></svg></button>
+          <button type="button" class="btn-ghost hidden" id="clear-custom-btn">Clear Custom Cell</button>
+        </div>
+
+        <div id="custom-parse-report" class="parse-report hidden"></div>
+      </section>
+    </main>
+
+    <!-- TAB 4: SEQUENCE LAB (DNA / RNA HYBRIDIZATION & BIOPHYSICS) -->
+    <main id="tab-sequence" class="tab-panel">
+      <!-- Sequence Preset Bar -->
+      <section class="preset-bar">
+        <div class="preset-group">
+          <span class="preset-label">Sequence Presets</span>
+          <div id="seq-preset-pills" class="pill-row"></div>
+        </div>
+        <div class="preset-run-wrap">
+          <button type="button" class="btn-primary" id="seq-run-btn"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-play"></use></svg> Simulate Strands</button>
+        </div>
+      </section>
+      <div id="seq-alert" class="run-alert hidden" role="alert"></div>
+
+      <section class="seq-grid">
+        <!-- Left Column: Strand Setup & CellGemma Bridge -->
+        <aside class="seq-controls-col">
+          <div class="controls-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="eyebrow">01 · OLIGO SETUP</span>
+                <h2>DNA / RNA Strands</h2>
+              </div>
+              <span class="mono-muted strand-dir-tag">5' <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-arrow-right"></use></svg> 3'</span>
+            </div>
+
+            <!-- Strand 1 -->
+            <div class="field-group">
+              <div class="label-row">
+                <label for="seq-s1-name">Strand 1</label>
+                <span id="seq-s1-meta" class="mono-muted">—</span>
+              </div>
+              <input type="text" id="seq-s1-name" class="input" value="Strand 1 (50-mer)" maxlength="60" />
+            </div>
+            <div class="field-group">
+              <textarea id="seq-s1-input" class="input mono-input seq-textarea" rows="3" spellcheck="false" placeholder="5'- TCCATCGGCCTGACCTACACAAGCGACATATTAGGCATGCAGAGTATCTC -3'"></textarea>
+              <div class="seq-quick-row">
+                <button type="button" class="btn-ghost btn-sm" id="seq-s1-revcomp-btn" title="Replace Strand 1 with its 5'-to-3' reverse complement">Reverse Comp.</button>
+              </div>
+            </div>
+
+            <!-- Strand 2 -->
+            <div class="field-group seq-strand-divider">
+              <div class="label-row">
+                <label for="seq-s2-name">Strand 2 (Optional)</label>
+                <span id="seq-s2-meta" class="mono-muted">Single-strand mode</span>
+              </div>
+              <input type="text" id="seq-s2-name" class="input" value="Strand 2 (50-mer)" maxlength="60" />
+            </div>
+            <div class="field-group">
+              <textarea id="seq-s2-input" class="input mono-input seq-textarea" rows="3" spellcheck="false" placeholder="Leave blank for single-strand folding &amp; homodimer analysis"></textarea>
+              <div class="seq-quick-row">
+                <button type="button" class="btn-ghost btn-sm" id="seq-s2-revcomp-btn" title="Replace Strand 2 with its 5'-to-3' reverse complement">Reverse Comp.</button>
+                <button type="button" class="btn-ghost btn-sm" id="seq-s2-makecomp-btn" title="Auto-fill Strand 2 with the exact reverse complement of Strand 1">Make Complement of S1</button>
+                <button type="button" class="btn-ghost btn-sm" id="seq-s2-clear-btn">Clear</button>
+              </div>
+            </div>
+
+            <!-- Optional Extra Strands (FASTA) -->
+            <details class="seq-extra-details">
+              <summary>Extra Strands (FASTA / 3+ Strands)</summary>
+              <div class="field-group" style="margin-top:8px;margin-bottom:0;">
+                <textarea id="seq-extra-input" class="input mono-input seq-textarea" rows="3" spellcheck="false" placeholder=">Strand 3&#10;5'- GCATGCATCGATCG -3'"></textarea>
+              </div>
+            </details>
+
+            <!-- Reaction Conditions -->
+            <div class="seq-conditions-block">
+              <div class="field-group">
+                <div class="label-row">
+                  <label for="seq-temp-slider">Temperature</label>
+                  <span class="mono-val" id="seq-temp-readout">37 °C</span>
+                </div>
+                <input type="range" id="seq-temp-slider" min="4" max="95" step="1" value="37" />
+                <div class="seq-temp-row">
+                  <button type="button" class="btn-ghost btn-sm seq-temp-btn" data-temp="4">4°C</button>
+                  <button type="button" class="btn-ghost btn-sm seq-temp-btn" data-temp="20">20°C</button>
+                  <button type="button" class="btn-ghost btn-sm seq-temp-btn active" data-temp="37">37°C</button>
+                  <button type="button" class="btn-ghost btn-sm seq-temp-btn" data-temp="65">65°C</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="label-row">
+                  <label for="seq-na-slider">Salt [Na⁺]</label>
+                  <span class="mono-val" id="seq-na-readout">150 mM</span>
+                </div>
+                <input type="range" id="seq-na-slider" min="10" max="1000" step="10" value="150" />
+              </div>
+
+              <div class="field-group" style="margin-bottom:0;">
+                <div class="label-row">
+                  <label for="seq-conc-slider">Strand Concentration</label>
+                  <span class="mono-val" id="seq-conc-readout">1.00 µM</span>
+                </div>
+                <input type="range" id="seq-conc-slider" min="0.05" max="50" step="0.05" value="1.0" />
+              </div>
+            </div>
+          </div>
+
+          <!-- CellGemma Bridge Card -->
+          <div class="panel-card seq-bridge-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="eyebrow">02 · CELLGEMMA BRIDGE</span>
+                <h3>Target Knockdown Bridge</h3>
+              </div>
+              <span class="mono-muted">K562 · CRISPR</span>
+            </div>
+            <p class="muted-text">Route your designed sgRNA or antisense target directly into CellGemma's K562 single-cell knockdown model.</p>
+            <div class="field-group" style="margin-top:10px;">
+              <label for="seq-bridge-gene">Target Human Gene (HGNC)</label>
+              <input type="text" id="seq-bridge-gene" class="input mono-input" value="MYC" maxlength="24" spellcheck="false" placeholder="MYC" />
+            </div>
+            <button type="button" class="btn-primary full-width" id="seq-bridge-btn">Send Target Knockdown to CellGemma <svg class="ui-icon ui-icon-sm" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-arrow-right"></use></svg></button>
+          </div>
+        </aside>
+
+        <!-- Right Column: Biophysics Verdict, Dual Canvases & Structure Inspector -->
+        <div class="seq-main-col">
+          <!-- Verdict & Equilibrium Metrics -->
+          <div class="verdict-card">
+            <div class="verdict-main">
+              <div class="verdict-top-row">
+                <div class="verdict-meta-left">
+                  <span class="eyebrow">03 · BIOPHYSICS TELEMETRY</span>
+                  <span id="seq-verdict-badge" class="verdict-badge">Ready</span>
+                </div>
+                <div class="verdict-actions">
+                  <button type="button" class="btn-ghost btn-sm" id="seq-export-json-btn"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-download"></use></svg> JSON</button>
+                </div>
+              </div>
+              <h3 id="seq-verdict-headline" class="verdict-headline">Select a preset or paste DNA/RNA strands to simulate hybridization.</h3>
+              <p id="seq-verdict-summary" class="verdict-summary">Nearest-neighbor SantaLucia thermodynamics, coupled monomer/dimer/hairpin equilibrium, and kinetic bound lifetimes.</p>
+              <div id="seq-rna-note" class="seq-rna-note hidden"></div>
+              <div id="seq-warnings-box" class="seq-warnings hidden"></div>
+            </div>
+            <div class="metrics-strip">
+              <div class="metric-chip" title="Percentage of strands floating unbound as single-stranded monomers at the active temperature">
+                <span class="metric-k">Free Monomer</span>
+                <span class="metric-v" id="seq-m-free">—</span>
+              </div>
+              <div class="metric-chip" title="Percentage of strands paired into Strand 1 + Strand 2 heteroduplexes">
+                <span class="metric-k">S1·S2 Hetero</span>
+                <span class="metric-v up-text" id="seq-m-het">—</span>
+              </div>
+              <div class="metric-chip" title="Percentage of Strand 1 self-paired into S1·S1 homodimers">
+                <span class="metric-k">S1·S1 Homo</span>
+                <span class="metric-v down-text" id="seq-m-hom1">—</span>
+              </div>
+              <div class="metric-chip" title="Percentage of Strand 2 self-paired into S2·S2 homodimers">
+                <span class="metric-k">S2·S2 Homo</span>
+                <span class="metric-v warn-text" id="seq-m-hom2">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dual Canvas Row: 2D Molecular Contact Sim + Coupled Melting Curve -->
+          <div class="seq-canvas-row">
+            <div class="panel-card seq-canvas-card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <span class="eyebrow">04 · MOLECULAR COLLISION</span>
+                  <h3>2D Strand Contact Simulation</h3>
+                </div>
+                <div class="row-gap">
+                  <span id="seq-sim-status" class="mono-muted">Simulating</span>
+                  <button type="button" class="btn-ghost btn-sm" id="seq-sim-pause-btn"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-pause"></use></svg> Pause</button>
+                </div>
+              </div>
+              <div class="diagram-toolbar diagram-toolbar-compact" role="toolbar" aria-label="2D Contact Simulation Controls">
+                <div class="diag-group">
+                  <select id="seq-sim-count" class="diag-select" aria-label="Strand Count">
+                    <option value="10">10 Strands</option>
+                    <option value="16" selected>16 Strands</option>
+                    <option value="26">26 Strands</option>
+                  </select>
+                  <label class="diag-slider-wrap" for="seq-sim-speed">
+                    <span>Speed</span>
+                    <input type="range" id="seq-sim-speed" class="diag-range" min="0.25" max="2.5" step="0.25" value="1" />
+                    <span id="seq-sim-speed-val" class="mono-val">1.00×</span>
+                  </label>
+                </div>
+                <div class="diag-group diag-group-end">
+                  <button type="button" class="diag-pill" id="seq-sim-shake-btn" title="Thermal Agitate Strands"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-pulse"></use></svg> Shake</button>
+                  <button type="button" class="diag-pill" id="seq-sim-png-btn" title="Export Simulation PNG"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-download"></use></svg> PNG</button>
+                </div>
+              </div>
+              <div class="seq-canvas-well">
+                <canvas id="seq-sim-canvas"></canvas>
+                <div id="seq-sim-hover" class="chart-tooltip hidden"></div>
+              </div>
+              <div class="seq-canvas-legend">
+                <span><i class="seq-swatch-s1"></i>Strand 1</span>
+                <span><i class="seq-swatch-s2"></i>Strand 2</span>
+                <span><i class="seq-swatch-het"></i>S1·S2 Heteroduplex</span>
+                <span><i class="seq-swatch-bond"></i>Homodimer Duplex</span>
+              </div>
+            </div>
+
+            <div class="panel-card seq-canvas-card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <span class="eyebrow">05 · MELTING PROFILE</span>
+                  <h3>Coupled Equilibrium Curve</h3>
+                </div>
+                <span class="mono-muted">Click to set °C</span>
+              </div>
+              <div class="diagram-toolbar diagram-toolbar-compact" role="toolbar" aria-label="Melting Curve Series Controls">
+                <div class="diag-group" role="group" aria-label="Toggle Equilibrium Curves">
+                  <button type="button" class="seq-legend-btn active" data-series="free1"><i class="seq-swatch-s1"></i>Free S1</button>
+                  <button type="button" class="seq-legend-btn active" data-series="free2"><i class="seq-swatch-free2"></i>Free S2</button>
+                  <button type="button" class="seq-legend-btn active" data-series="het"><i class="seq-swatch-het"></i>S1·S2</button>
+                  <button type="button" class="seq-legend-btn active" data-series="hom1"><i class="seq-swatch-s2"></i>S1·S1</button>
+                  <button type="button" class="seq-legend-btn active" data-series="hom2"><i class="seq-swatch-bond"></i>S2·S2</button>
+                </div>
+                <div class="diag-group diag-group-end">
+                  <button type="button" class="diag-pill" id="seq-melt-png-btn" title="Export Melting Curve PNG"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ic-download"></use></svg> PNG</button>
+                </div>
+              </div>
+              <div class="seq-canvas-well">
+                <canvas id="seq-melt-canvas"></canvas>
+                <div id="seq-melt-tooltip" class="chart-tooltip hidden"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detailed Structure & Motif Inspector -->
+          <div class="analytics-card">
+            <div class="analytics-header-bar">
+              <span class="eyebrow">06 · STRUCTURE &amp; MOTIF INSPECTOR</span>
+              <div class="analytics-tabs seq-subtabs">
+                <button type="button" class="an-tab seq-subtab active" data-seq-tab="hetero">Heterodimers</button>
+                <button type="button" class="an-tab seq-subtab" data-seq-tab="homo">Homodimers</button>
+                <button type="button" class="an-tab seq-subtab" data-seq-tab="hairpins">Hairpins</button>
+                <button type="button" class="an-tab seq-subtab" data-seq-tab="motifs">Motifs &amp; Enzymes</button>
+                <button type="button" class="an-tab seq-subtab" data-seq-tab="orfs">ORFs &amp; Translation</button>
+              </div>
+            </div>
+
+            <div id="seq-panel-hetero" class="seq-subpanel active"></div>
+            <div id="seq-panel-homo" class="seq-subpanel"></div>
+            <div id="seq-panel-hairpins" class="seq-subpanel"></div>
+            <div id="seq-panel-motifs" class="seq-subpanel"></div>
+            <div id="seq-panel-orfs" class="seq-subpanel"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL: Prompt & Token Inspector -->
+    <div id="prompt-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow">STAGE 1 INSPECTOR</span>
+            <h3>Stage 1 Prompt &amp; Raw Model Output</h3>
+            <p class="muted-text" id="prompt-modal-meta">Exact Gemma 4 raw completion payload sent to local backend</p>
+          </div>
+          <div class="row-gap">
+            <button type="button" class="btn-ghost btn-sm" id="copy-prompt-btn">Copy Prompt</button>
+            <button type="button" class="btn-ghost btn-sm" id="close-prompt-modal">Close</button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div class="prompt-sec-label">Exact Stage 1 Prompt Body (Wrapped as &lt;|turn&gt;user ... &lt;turn|&gt;\n&lt;|turn&gt;model\n without &lt;bos&gt;)</div>
+          <pre id="prompt-modal-input" class="code-box"></pre>
+          <div class="prompt-sec-label">Stage 1 Emitted Residual Gene Tokens</div>
+          <pre id="prompt-modal-output" class="code-box code-box-sm"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Settings, Appearance & Diagnostics -->
+    <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="modal-card modal-settings">
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow">STUDIO PREFERENCES &amp; DIAGNOSTICS</span>
+            <h3 id="settings-modal-title">Studio Settings, Appearance &amp; Backend</h3>
+            <p class="muted-text">Customize HUD theme, diagram controls, and local Ollama / llama.cpp engine settings</p>
+          </div>
+          <button type="button" class="btn-ghost btn-sm" id="close-settings-modal">Close</button>
+        </div>
+        <div class="settings-tabs" role="tablist" aria-label="Settings Categories">
+          <button type="button" class="settings-tab active" data-stab="appearance" role="tab" aria-selected="true">Appearance</button>
+          <button type="button" class="settings-tab" data-stab="diagrams" role="tab" aria-selected="false">Diagrams</button>
+          <button type="button" class="settings-tab" data-stab="backend" role="tab" aria-selected="false">Backend &amp; Assets</button>
+        </div>
+        <div class="modal-body">
+          <!-- TAB PANEL 1: APPEARANCE -->
+          <div id="stab-appearance" class="settings-panel">
+            <div class="settings-section">
+              <div class="settings-section-head">
+                <div>
+                  <span class="eyebrow">01 · HUD PRESET</span>
+                  <h4>Theme Palette</h4>
+                </div>
+              </div>
+              <div id="theme-swatch-grid" class="theme-swatch-grid">
+                <div class="theme-group-heading">Easy-Going &amp; Simple</div>
+                <button type="button" class="theme-swatch-card" data-theme-pick="mocha">
+                  <div class="swatch-chips">
+                    <span style="background:#1e1e2e;"></span>
+                    <span style="background:#cba6f7;"></span>
+                    <span style="background:#89dceb;"></span>
+                    <span style="background:#f9e2af;"></span>
+                  </div>
+                  <span class="swatch-name">Velvet Mocha</span>
+                  <span class="swatch-meta">Catppuccin · Cozy Dark</span>
+                </button>
+                <button type="button" class="theme-swatch-card" data-theme-pick="latte">
+                  <div class="swatch-chips">
+                    <span style="background:#eff1f5;"></span>
+                    <span style="background:#8839ef;"></span>
+                    <span style="background:#02679c;"></span>
+                    <span style="background:#1d6f26;"></span>
+                  </div>
+                  <span class="swatch-name">Oat Latte</span>
+                  <span class="swatch-meta">Catppuccin · Cozy Light</span>
+                </button>
+                <button type="button" class="theme-swatch-card" data-theme-pick="obsidian">
+                  <div class="swatch-chips">
+                    <span style="background:#11141a;"></span>
+                    <span style="background:#3b82f6;"></span>
+                    <span style="background:#38bdf8;"></span>
+                    <span style="background:#34d399;"></span>
+                  </div>
+                  <span class="swatch-name">Clean Slate</span>
+                  <span class="swatch-meta">Minimal · Simple Dark</span>
+                </button>
+                <button type="button" class="theme-swatch-card" data-theme-pick="paper">
+                  <div class="swatch-chips">
+                    <span style="background:#f6f8fb;"></span>
+                    <span style="background:#2563eb;"></span>
+                    <span style="background:#0369a1;"></span>
+                    <span style="background:#046c4e;"></span>
+                  </div>
+                  <span class="swatch-name">Lab Notebook</span>
+                  <span class="swatch-meta">Minimal · Simple Light</span>
+                </button>
+
+                <div class="theme-group-heading">Vivid Fluorescence</div>
+                <button type="button" class="theme-swatch-card active" data-theme-pick="netrunner">
+                  <div class="swatch-chips">
+                    <span style="background:#1e1e2e;"></span>
+                    <span style="background:#a82f74;"></span>
+                    <span style="background:#38f2ff;"></span>
+                    <span style="background:#fcee0a;"></span>
+                  </div>
+                  <span class="swatch-name">Biolume Dusk</span>
+                  <span class="swatch-meta">Vivid · Indigo Neon</span>
+                </button>
+                <button type="button" class="theme-swatch-card" data-theme-pick="crimson">
+                  <div class="swatch-chips">
+                    <span style="background:#120c11;"></span>
+                    <span style="background:#e5163a;"></span>
+                    <span style="background:#22e6ff;"></span>
+                    <span style="background:#f9e900;"></span>
+                  </div>
+                  <span class="swatch-name">Heme Pulse</span>
+                  <span class="swatch-meta">Vivid · Arterial Red</span>
+                </button>
+                <button type="button" class="theme-swatch-card" data-theme-pick="synth">
+                  <div class="swatch-chips">
+                    <span style="background:#140b1e;"></span>
+                    <span style="background:#ff2bb0;"></span>
+                    <span style="background:#22e6ff;"></span>
+                    <span style="background:#ffd21f;"></span>
+                  </div>
+                  <span class="swatch-name">Rhodamine</span>
+                  <span class="swatch-meta">Vivid · UV Orchid</span>
+                </button>
+                <button type="button" class="theme-swatch-card" data-theme-pick="ice">
+                  <div class="swatch-chips">
+                    <span style="background:#0a1018;"></span>
+                    <span style="background:#19b8ff;"></span>
+                    <span style="background:#2ef2b8;"></span>
+                    <span style="background:#e6f7ff;"></span>
+                  </div>
+                  <span class="swatch-name">Cryo Glass</span>
+                  <span class="swatch-meta">Vivid · Cryo Azure</span>
+                </button>
+                <button type="button" class="theme-swatch-card" data-theme-pick="toxic">
+                  <div class="swatch-chips">
+                    <span style="background:#0b110b;"></span>
+                    <span style="background:#39e32f;"></span>
+                    <span style="background:#b8ff9e;"></span>
+                    <span style="background:#d8ff1f;"></span>
+                  </div>
+                  <span class="swatch-name">GFP Assay</span>
+                  <span class="swatch-meta">Vivid · Emerald Fluor</span>
+                </button>
+                <button type="button" class="theme-swatch-card" data-theme-pick="light">
+                  <div class="swatch-chips">
+                    <span style="background:#eff1f5;"></span>
+                    <span style="background:#a82f74;"></span>
+                    <span style="background:#02679c;"></span>
+                    <span style="background:#1b6948;"></span>
+                  </div>
+                  <span class="swatch-name">Daylight Assay</span>
+                  <span class="swatch-meta">Vivid · Rose Bright</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-head">
+                <div>
+                  <span class="eyebrow">02 · LIVE COLOR OVERRIDES</span>
+                  <h4>Custom Accent Channels</h4>
+                </div>
+                <button type="button" class="btn-ghost btn-sm" id="reset-custom-colors-btn">Reset Colors</button>
+              </div>
+              <div class="color-picker-grid">
+                <label class="color-picker-item" for="clr-accent">
+                  <input type="color" id="clr-accent" value="#a82f74" />
+                  <span>Accent</span>
+                </label>
+                <label class="color-picker-item" for="clr-action">
+                  <input type="color" id="clr-action" value="#fcee0a" />
+                  <span>Action</span>
+                </label>
+                <label class="color-picker-item" for="clr-cyan">
+                  <input type="color" id="clr-cyan" value="#38f2ff" />
+                  <span>Cyan HUD</span>
+                </label>
+                <label class="color-picker-item" for="clr-up">
+                  <input type="color" id="clr-up" value="#3ef5a7" />
+                  <span>+UP</span>
+                </label>
+                <label class="color-picker-item" for="clr-down">
+                  <input type="color" id="clr-down" value="#ff2e97" />
+                  <span>−DOWN</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-head">
+                <div>
+                  <span class="eyebrow">03 · HUD GEOMETRY &amp; ATMOSPHERE</span>
+                  <h4>Frame &amp; Visual Effects</h4>
+                </div>
+              </div>
+              <div class="two-col-compact">
+                <div class="field-group">
+                  <label for="cfg-corners">Corner Geometry</label>
+                  <select id="cfg-corners" class="input">
+                    <option value="chamfer" selected>Chamfered (Angled)</option>
+                    <option value="sharp">Sharp (Tactical 0px)</option>
+                    <option value="soft">Soft (Rounded)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <div class="label-row">
+                    <label for="cfg-glow-slider">Neon Glow Intensity</label>
+                    <span class="mono-val" id="cfg-glow-readout">100%</span>
+                  </div>
+                  <input type="range" id="cfg-glow-slider" min="0" max="150" step="10" value="100" />
+                </div>
+              </div>
+              <div class="settings-toggle-grid">
+                <label class="settings-toggle-row" for="cfg-scanlines">
+                  <input type="checkbox" id="cfg-scanlines" checked />
+                  <span>CRT Scanlines</span>
+                </label>
+                <label class="settings-toggle-row" for="cfg-grid-bg">
+                  <input type="checkbox" id="cfg-grid-bg" checked />
+                  <span>Background Grid</span>
+                </label>
+                <label class="settings-toggle-row" for="cfg-reduced-motion">
+                  <input type="checkbox" id="cfg-reduced-motion" />
+                  <span>Reduced Motion</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB PANEL 2: DIAGRAMS -->
+          <div id="stab-diagrams" class="settings-panel hidden">
+            <div class="settings-section">
+              <div class="settings-section-head">
+                <div>
+                  <span class="eyebrow">01 · VISUALIZATION DEFAULTS</span>
+                  <h4>Canvas &amp; Interactive Diagram Preferences</h4>
+                </div>
+                <button type="button" class="btn-ghost btn-sm" id="reset-visual-prefs-btn">Reset Visual Defaults</button>
+              </div>
+
+              <div class="two-col-compact">
+                <div class="field-group">
+                  <label for="cfg-diag-labels">Default Label Density</label>
+                  <select id="cfg-diag-labels" class="input">
+                    <option value="featured" selected>Featured (Balanced)</option>
+                    <option value="dense">Dense (Extended)</option>
+                    <option value="off">Off (Minimal)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <div class="label-row">
+                    <label for="cfg-diag-speed">Animation Speed</label>
+                    <span class="mono-val" id="cfg-diag-speed-readout">1.00×</span>
+                  </div>
+                  <input type="range" id="cfg-diag-speed" min="0.25" max="2.5" step="0.25" value="1.0" />
+                </div>
+              </div>
+
+              <div class="settings-toggle-grid">
+                <label class="settings-toggle-row" for="cfg-diag-reticles">
+                  <input type="checkbox" id="cfg-diag-reticles" checked />
+                  <span>Show Bio-HUD Reticles &amp; Guides</span>
+                </label>
+                <label class="settings-toggle-row" for="cfg-diag-autorotate">
+                  <input type="checkbox" id="cfg-diag-autorotate" checked />
+                  <span>Auto-Rotate 3D Structures</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB PANEL 3: BACKEND & ASSETS -->
+          <div id="stab-backend" class="settings-panel hidden">
+            <div class="settings-section">
+              <div class="settings-section-head">
+                <div>
+                  <span class="eyebrow">01 · LOCAL ENGINE</span>
+                  <h4>Inference Runtime &amp; Sampling</h4>
+                </div>
+              </div>
+              <div class="two-col-compact">
+                <div class="field-group">
+                  <label for="cfg-provider">Local Runtime</label>
+                  <select id="cfg-provider" class="input">
+                    <option value="ollama">Ollama (/api/generate raw=true)</option>
+                    <option value="llamacpp">llama.cpp server (/completion)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="cfg-base-url">Base URL</label>
+                  <input type="text" id="cfg-base-url" class="input mono-input" value="http://127.0.0.1:11434" />
+                </div>
+              </div>
+
+              <div class="two-col-compact">
+                <div class="field-group">
+                  <label for="cfg-model">Model Tag</label>
+                  <select id="cfg-model" class="input mono-input"></select>
+                </div>
+                <div class="field-group">
+                  <label for="cfg-num-ctx">Context Length (num_ctx)</label>
+                  <input type="number" id="cfg-num-ctx" class="input mono-input" value="8192" min="2048" max="32768" step="1024" />
+                </div>
+              </div>
+
+              <div class="two-col-compact">
+                <div class="field-group" style="margin-bottom:0;">
+                  <label for="cfg-top-k">top_k</label>
+                  <input type="number" id="cfg-top-k" class="input mono-input" value="64" min="1" max="200" />
+                </div>
+                <div class="field-group" style="margin-bottom:0;">
+                  <label for="cfg-top-p">top_p</label>
+                  <input type="number" id="cfg-top-p" class="input mono-input" value="0.95" min="0.1" max="1.0" step="0.05" />
+                </div>
+              </div>
+            </div>
+
+            <div class="diag-box">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <span class="eyebrow">02 · VERIFICATION</span>
+                  <strong>Model Raw-Mode Sanity Check</strong>
+                </div>
+                <button type="button" class="btn-primary btn-sm" id="run-sanity-btn">Run 24-Token Sanity Check</button>
+              </div>
+              <p class="muted-text" style="margin:6px 0;">Tests that your local model uses raw completion mode (no chat/thinking wrappers) and preserves the 20k gene tokens.</p>
+              <div id="sanity-result-box" class="sanity-result hidden"></div>
+            </div>
+
+            <div class="diag-box">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <span class="eyebrow">03 · ASSET CACHE</span>
+                  <strong>Hugging Face Asset Cache (.cache/cellgemma)</strong>
+                </div>
+                <button type="button" class="btn-ghost btn-sm" id="force-redownload-btn">Re-download Assets</button>
+              </div>
+              <div id="settings-assets-status" class="muted-text" style="margin-top:6px;">Checking...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
